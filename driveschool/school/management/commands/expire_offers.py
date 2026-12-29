@@ -2,7 +2,7 @@
 from django.core.management.base import BaseCommand
 
 from common.clock import now as clock_now
-from school import services
+from school import flow as services
 
 
 class Command(BaseCommand):

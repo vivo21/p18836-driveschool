@@ -6,8 +6,12 @@ from django.shortcuts import render
 
 from common.auth import error, require_role
 from common.clock import iso, now as clock_now, parse_dt
-from . import rules, services
+from . import flow
 from .models import Booking, Coach, LessonLedger, Slot, Student, WaitlistEntry
+
+
+services = flow
+rules = flow
 
 
 def _body(request):
