@@ -6,7 +6,7 @@
 
 | 使用面 | 仓库/分支 | 内容 |
 |---|---|---|
-| 干净初始 workspace | `https://github.com/vivo21/p18836-driveschool-workspace`，`workspace` 分支单提交 | 只含 v1 工程、解题者 TASK/README、两份变更单、API/UI 契约；无答案、verifier、证据或答案分支 |
+| 干净初始 workspace | `https://github.com/vivo21/p18836-driveschool-workspace`，`workspace` 分支（无答案历史） | 只含 v1 工程、解题者 TASK/README、两份变更单、API/UI 契约、requirements 与离线 wheelhouse；无答案、verifier、证据或答案分支 |
 | 出题交付包 | 本仓库 `main` | v1 工程、TASK、trajectory、题面契约、24 例 verifier、两套参考实现补丁、三类规避补丁、证据与授权 |
 
 **不要把本仓库交给解题模型。** 本仓库包含 `solution/`、`alt/`、`verifier/`、`evidence/`、`trajectory.md` 与 `PACKAGING.md`。
@@ -29,7 +29,7 @@ git clone https://github.com/vivo21/p18836-driveschool driveschool-package
 cd driveschool-package
 git checkout solution-ref
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements-verifier.txt
+.\.venv\Scripts\python.exe -m pip install --no-index --find-links wheelhouse -r requirements-verifier.txt
 $env:DRIVESCHOOL_DB_PASSWORD = "<本机 PostgreSQL 密码>"
 $env:DRIVESCHOOL_DB_NAME = "driveschool_check"
 $env:DRIVESCHOOL_DB_USER = "postgres"
@@ -47,6 +47,7 @@ docs/                        API 契约与页面说明
 verifier/                    8 个文件、24 个用例
 solution/fix.patch           main -> solution-ref 的应用代码补丁
 alt/fix.patch                main -> alt-ref 的应用代码补丁
+wheelhouse/                  Python 3.10/3.13 Windows 离线轮子
 evidence/runs/               六分支原始 pytest 输出
 evidence/evasion/            三份规避补丁
 trajectory.md                选题、两轮变更与测试矩阵

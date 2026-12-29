@@ -13,7 +13,16 @@ psycopg 3.3.11
 pytest 8.3.5
 ```
 
-PostgreSQL 17.6（`127.0.0.1:5433`，实测 `select version()`）；pytest-django 4.9.0。投标提到的 Python 3.13 在当前交付机不可用，实际在 Python 3.10.11 上执行全部测试；代码使用 Python 3.10+ 兼容语法。
+`evidence/runs/versions313.txt`：
+
+```text
+python 3.13.18 (main, Dec 15 2026, 20:47:45) [MSC v.1944 64 bit (AMD64)]
+django 5.1.15
+psycopg 3.3.11
+pytest 8.3.5
+```
+
+PostgreSQL 17.6（`127.0.0.1:5433`，实测 `select version()`）；pytest-django 4.9.0。六分支已在 Python 3.13.18（投标点名的版本）上实跑，原始输出为 `evidence/runs/*_py313.txt`；同时在 Python 3.10.11 上复跑，结果一致。
 
 ## 2. Verifier 统一入口
 
@@ -29,6 +38,17 @@ $env:DRIVESCHOOL_DB_PORT = "5433"
 ```
 
 verifier 共 8 个文件、24 个用例，使用真实 PostgreSQL 临时测试库；并发用例启动 2 或 4 个真实线程与数据库连接。原始输出全文在 `evidence/runs/<branch>.txt`。
+
+Python 3.13.18 的同一命令使用 `.venv313\Scripts\python.exe`，输出在 `evidence/runs/<branch>_py313.txt`：
+
+| 分支 | Python 3.13.18 结果 | Python 3.10.11 结果 |
+|---|---|---|
+| `main` | `17 failed, 7 passed` | `17 failed, 7 passed` |
+| `solution-ref` | `24 passed in 2.08s` | `24 passed in 2.29s` |
+| `alt-ref` | `24 passed in 2.21s` | `24 passed in 2.50s` |
+| `evade-1` | `2 failed, 22 passed` | `2 failed, 22 passed` |
+| `evade-2` | `1 failed, 23 passed` | `1 failed, 23 passed` |
+| `evade-3` | `4 failed, 20 passed` | `4 failed, 20 passed` |
 
 ## 3. 六分支矩阵
 
@@ -87,6 +107,10 @@ verifier 共 8 个文件、24 个用例，使用真实 PostgreSQL 临时测试�
 
 原始 seed 输出：`evidence/runs/seed_main_1.txt`、`seed_sol_1.txt`。
 
+### 5.1 两实现逐行等价
+
+`scripts/equivalence_dump.py` 在 solution-ref 与 alt-ref 上执行同一固定时钟场景（候补 FIFO、15 分钟过期顺延、确认、扣减/返还、余额），输出语义化 JSON（去除数据库自增 ID）。两份输出均为 197 行，SHA-256 同为 `6A7D318D7BFCC282AF5C37B13D43B8507589D5F973E5B4C906D5929142D1932C`，逐行完全相等（`evidence/runs/equivalence_solution.json`、`equivalence_alt.json`、`equivalence_compare.txt`）。
+
 ## 6. v1 → 参考解迁移
 
 在一个仅有 v1（0001）和 300 名带手工余额学员的数据库上执行 `manage.py migrate`：
@@ -104,13 +128,14 @@ Applying school.0003_round2_waitlist_ledger... OK
 - `alt/fix.patch`：`git diff main alt-ref -- driveschool/`；`git apply --check` 在 main 上退出码 0。
 - 在 main 的独立克隆上应用补丁后，`driveschool/` 树与对应分支完全一致：solution `58be807189fce66e79841857081b54ef1c7757c3`、alt `841e76463d914e79c102dc9bcbcaeebf0bb7e809`；分别复跑 verifier 得到 `24 passed`，原始输出 `evidence/runs/patchcheck_sol.txt`、`patchcheck_alt.txt`。
 - 两补丁只含 `driveschool/` 应用代码与迁移，不含 verifier、证据、文档或清单。
+- `wheelhouse/` 含 14 个 Python 3.10/3.13 Windows 离线轮子（Django 5.1.15、psycopg/psycopg-binary 3.3.11、pytest 8.3.5、pytest-django 4.9.0 及依赖），支持 `pip install --no-index --find-links wheelhouse -r requirements-verifier.txt` 离线安装。
 
 ## 8. 独立复核
 
-本仓库不把执行方自查或 AI 测试当作真人签字。独立复核第一轮对 main `32c36b17d5afa5c3fac7fe2e156ee30616f032d1` 给出 `fail`：发现修复前 alt-ref 的周上限并发缺口（见 §3.3）以及 Python 3.13 未验证等偏差；执行方已修复并补强 verifier。修复后的独立复核结论与材料位置见 `REVIEW-ROUND3.md`（公开 `review-round3` 分支）与订单回复。
+本仓库不把执行方自查或 AI 测试当作真人签字。独立复核第一轮对 main `32c36b17d5afa5c3fac7fe2e156ee30616f032d1` 给出 `fail`：发现修复前 alt-ref 的周上限并发缺口（见 §3.3），并指出 Python 3.13 未验证、无离线 wheelhouse、SOURCES 未列 Playwright 许可证、缺两实现逐行等价证据。执行方已逐项处理：alt-ref 并发修复见 §3.3；Python 3.13.18 六分支结果见 §2；`wheelhouse/` 见 §7；`SOURCES.md` 已列 Playwright Apache-2.0；两实现逐行等价见 §5.1。修复后的独立复核结论与材料位置见 `REVIEW-ROUND3.md`（公开 `review-round3` 分支）与订单回复。
 
 ## 9. 公开仓库匿名克隆复验
 
-- 无凭据克隆 `https://github.com/vivo21/p18836-driveschool` 的 `solution-ref` 后运行 verifier：`24 passed in 2.03s`（`evidence/runs/public_clone_solution.txt`）。
-- 同一公开克隆切换到 `alt-ref` 后运行 verifier：`24 passed in 1.63s`（`evidence/runs/public_clone_alt.txt`）。
-- 无凭据克隆 `https://github.com/vivo21/p18836-driveschool-workspace`：只有 `workspace` 分支、单提交 `9ec98b24c4dbcf01124ed09ff9f603fdc2cafdd1`、父提交为空、`driveschool/` 下 24 个源文件、无答案/verifier/证据路径；v1 冒烟测试 `Ran 4 tests in 0.031s`、`OK`（`evidence/runs/workspace_public_check.txt`、`workspace_public_smoke.txt`）。
+- 无凭据克隆 `https://github.com/vivo21/p18836-driveschool` 的 `solution-ref` 后运行 verifier：`24 passed`（最新日志 `evidence/runs/public_clone_solution.txt`）。
+- 同一公开克隆切换到 `alt-ref` 后运行 verifier：`24 passed`（最新日志 `evidence/runs/public_clone_alt.txt`）。
+- 无凭据克隆 `https://github.com/vivo21/p18836-driveschool-workspace`：只有 `workspace` 分支、两个无答案提交（v1 `9ec98b2` + 离线 wheelhouse `ae1fd9b`）、`driveschool/` 下 24 个源文件、无答案/verifier/证据路径；v1 冒烟测试 `Ran 4 tests`、`OK`（`evidence/runs/workspace_public_check.txt`、`workspace_public_smoke.txt`）。

@@ -3,7 +3,7 @@
 ## 1. 仓库隔离
 
 - 含答案交付包：`https://github.com/vivo21/p18836-driveschool`（`main`、`solution-ref`、`alt-ref`、`evade-1/2/3`）。
-- 干净初始 workspace：`https://github.com/vivo21/p18836-driveschool-workspace`，仅 `workspace` 分支一个无父 orphan 提交，只含 v1 工程、解题者 TASK/README、两份变更单、API/UI 契约、requirements、迁移与确定性 seed。
+- 干净初始 workspace：`https://github.com/vivo21/p18836-driveschool-workspace`，仅 `workspace` 分支（两个无答案提交：v1 工程 + 离线 wheelhouse），只含 v1 工程、解题者 TASK/README、两份变更单、API/UI 契约、requirements、迁移与确定性 seed；无答案/verifier/证据路径或答案分支。
 - 给解题模型只提供独立 workspace 仓库；不提供本仓库或任何答案分支。
 
 ## 2. 分支内容
@@ -34,6 +34,8 @@ $env:DRIVESCHOOL_DB_PORT = "5433"
 ```
 
 测试使用真实 PostgreSQL 17.6 的临时数据库并在结束后销毁；不使用 SQLite，不依赖本机缓存或任务目录。并发用例使用 2 个真实线程与数据库连接。
+
+两仓库均提供 `wheelhouse/`（Python 3.10 与 3.13 Windows x64 轮子），离线安装命令：`.\.venv\Scripts\python.exe -m pip install --no-index --find-links wheelhouse -r requirements-verifier.txt`（workspace 只有 `requirements.txt`）。
 
 ## 5. 清单
 

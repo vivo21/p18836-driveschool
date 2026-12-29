@@ -10,14 +10,15 @@
 
 | 依赖 | 本机实测版本 | 许可 |
 |---|---|---|
-| Python | 3.10.11（Windows） | PSF License |
+| Python | 3.13.18（主实测）与 3.10.11（兼容性复测） | PSF License |
 | Django | 5.1.15 | BSD-3-Clause |
 | psycopg / psycopg-binary | 3.3.11 | LGPL-3.0 |
 | PostgreSQL | 17.6 | PostgreSQL License |
 | pytest | 8.3.5 | MIT |
 | pytest-django | 4.9.0 | BSD-3-Clause |
+| Playwright（可选证据工具） | 1.66.1（未作为 24 例 verifier 的必需依赖） | Apache-2.0 |
 
-投标中提到的 Python 3.13 在当前交付机不可用；本次实际在 Python 3.10.11 上完成全部实测，代码使用 Python 3.10+ 兼容语法。Playwright 为可选的证据工具，本包的 24 例 verifier 不依赖浏览器。
+投标提到的 Python 3.13 已通过本机 uv 安装的 3.13.18 实际执行六分支 verifier，同时保留 Python 3.10.11 兼容性复测；代码使用 Python 3.10+ 兼容语法。Playwright 为可选的证据工具，本包的 24 例 verifier 不依赖浏览器；其 Apache-2.0 许可证在此列明。
 
 ## 3. 许可证
 

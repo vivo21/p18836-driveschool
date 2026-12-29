@@ -1,0 +1,103 @@
+﻿......................FF                                                 [100%]
+================================== FAILURES ===================================
+_____________ test_round1_weekly_cap_three_bookings_then_rejected _____________
+
+api = <django.test.client.Client object at 0x000001E9941D34D0>
+
+    @pytest.mark.django_db(transaction=True)
+    def test_round1_weekly_cap_three_bookings_then_rejected(api):
+        student = make_student(balance=10)
+        coach = make_coach()
+        slots = [make_slot(coach, at(days=d, hours=2)) for d in range(4)]
+        for slot in slots[:3]:
+            assert book(api, student, slot).status_code == 201
+        resp = book(api, student, slots[3])
+>       assert resp.status_code == 409
+E       assert 201 == 409
+E        +  where 201 = <JsonResponse status_code=201, "application/json">.status_code
+
+verifier\test_round1_rules.py:20: AssertionError
+___________ test_round2_offer_confirm_gets_slot_and_deducts_lesson ____________
+
+api = <django.test.client.Client object at 0x000001E9941D39D0>
+settings = <pytest_django.fixtures.SettingsWrapper object at 0x000001E9930111D0>
+
+    @pytest.mark.django_db(transaction=True)
+    def test_round2_offer_confirm_gets_slot_and_deducts_lesson(api, settings):
+        a, b, c = _three_students()
+        coach = make_coach()
+        slot = make_slot(coach, at(days=1, hours=2))
+        booking = book(api, a, slot).json()["booking"]
+        entry_b = book(api, b, slot).json()["waitlist"]
+        assert cancel(api, a, booking["id"]).status_code == 200
+        settings.DRIVESCHOOL_NOW = at(minutes=14, seconds=59)
+        resp = post_json(api, f"/api/waitlist/{entry_b['id']}/confirm/", {}, "student", b.id)
+        assert resp.status_code == 201
+        assert resp.json()["booking"]["student_id"] == b.id
+        assert resp.json()["booking"]["status"] == "confirmed"
+        balance = get_json(api, "/api/me/balance/", "student", b.id).json()
+        assert balance["balance"] == 4
+        assert balance["ledger_sum"] == 4
+        assert balance["balanced"] is True
+    
+        # Four different offered slots for the same student, confirmed
+        # concurrently: the weekly cap must allow exactly one more confirmation.
+        settings.DRIVESCHOOL_NOW = NOW
+        concurrent_student = make_student(balance=10)
+        coach2 = make_coach()
+        for day in (2, 3):
+            assert book(api, concurrent_student, make_slot(coach2, at(days=day, hours=5))).status_code == 201
+        holder_students = [make_student(balance=5) for _ in range(4)]
+        holder_slots = [make_slot(coach2, at(days=4, hours=5 + index)) for index in range(4)]
+        holder_bookings = []
+        for holder, holder_slot in zip(holder_students, holder_slots):
+            response = book(api, holder, holder_slot)
+            assert response.status_code == 201
+            holder_bookings.append(response.json()["booking"])
+        offered_entries = []
+        for holder_slot in holder_slots:
+            response = book(api, concurrent_student, holder_slot)
+            assert response.status_code == 202
+            offered_entries.append(response.json()["waitlist"])
+        for holder, holder_booking in zip(holder_students, holder_bookings):
+            assert cancel(api, holder, holder_booking["id"]).status_code == 200
+    
+        barrier = threading.Barrier(4)
+        results = []
+        lock = threading.Lock()
+    
+        def worker(entry_id):
+            close_old_connections()
+            client = Client()
+            try:
+                barrier.wait(timeout=15)
+                response = post_json(
+                    client,
+                    f"/api/waitlist/{entry_id}/confirm/",
+                    {},
+                    "student",
+                    concurrent_student.id,
+                )
+                with lock:
+                    results.append((response.status_code, response.json().get("error")))
+            finally:
+                close_old_connections()
+    
+        threads = [threading.Thread(target=worker, args=(entry["id"],)) for entry in offered_entries]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join(20)
+        assert len(results) == 4
+>       assert sorted(code for code, _ in results) == [201, 409, 409, 409], results
+E       AssertionError: [(201, None), (201, None), (201, None), (201, None)]
+E       assert [201, 201, 201, 201] == [201, 409, 409, 409]
+E         
+E         At index 1 diff: 201 != 409
+E         Use -v to get more diff
+
+verifier\test_round2_waitlist.py:116: AssertionError
+=========================== short test summary info ===========================
+FAILED verifier/test_round1_rules.py::test_round1_weekly_cap_three_bookings_then_rejected
+FAILED verifier/test_round2_waitlist.py::test_round2_offer_confirm_gets_slot_and_deducts_lesson
+2 failed, 22 passed in 2.11s
