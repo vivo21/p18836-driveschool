@@ -1,12 +1,15 @@
 """6 round-1 rule cases: weekly cap, 12-hour boundary, no-show freeze."""
+import threading
 from datetime import timedelta
 
 import pytest
+from django.db import close_old_connections
+from django.test import Client
 
-from conftest import at, book, cancel, make_coach, make_slot, make_student
+from conftest import at, book, cancel, get_json, make_coach, make_slot, make_student, post_json
 
 
-@pytest.mark.django_db
+@pytest.mark.django_db(transaction=True)
 def test_round1_weekly_cap_three_bookings_then_rejected(api):
     student = make_student(balance=10)
     coach = make_coach()
@@ -16,6 +19,42 @@ def test_round1_weekly_cap_three_bookings_then_rejected(api):
     resp = book(api, student, slots[3])
     assert resp.status_code == 409
     assert resp.json()["error"] == "weekly_limit_reached"
+
+    # Same student, two bookings already in the week, then four different
+    # slots booked concurrently: the cap must still hold under concurrency.
+    concurrent_student = make_student(balance=10)
+    for day in (0, 1):
+        assert book(api, concurrent_student, make_slot(coach, at(days=day, hours=3))).status_code == 201
+    targets = [make_slot(coach, at(days=day, hours=3)) for day in (2, 3, 4, 5)]
+    barrier = threading.Barrier(4)
+    results = []
+    lock = threading.Lock()
+
+    def worker(slot_id):
+        close_old_connections()
+        client = Client()
+        try:
+            barrier.wait(timeout=15)
+            response = post_json(client, "/api/bookings/", {"slot_id": slot_id}, "student", concurrent_student.id)
+            with lock:
+                results.append((response.status_code, response.json().get("error")))
+        finally:
+            close_old_connections()
+
+    threads = [threading.Thread(target=worker, args=(slot.id,)) for slot in targets]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join(20)
+    assert len(results) == 4
+    assert sorted(code for code, _ in results) == [201, 409, 409, 409], results
+    assert sum(1 for code, err in results if code == 409 and err == "weekly_limit_reached") == 3
+    confirmed = sum(
+        1
+        for item in get_json(api, "/api/me/bookings/", "student", concurrent_student.id).json()["bookings"]
+        if item["status"] == "confirmed"
+    )
+    assert confirmed == 3
 
 
 @pytest.mark.django_db

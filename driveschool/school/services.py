@@ -173,6 +173,8 @@ def confirm_offer(student_id, entry_id, now):
         if entry.status != "offered":
             raise DomainError("offer_not_active", "该候补邀约当前不可确认。", 409)
         slot = _lock_slot(entry.slot_id)
+        # Serialize the per-student weekly-cap check with concurrent offers.
+        Student.objects.select_for_update().get(pk=student_id)
 
         if entry.offer_expires_at is None or now >= entry.offer_expires_at:
             entry.status = "expired"
