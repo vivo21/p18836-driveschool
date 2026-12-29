@@ -1,0 +1,9 @@
+{
+  "verdict": "pass",
+  "round": 3,
+  "commit_sha": "ca798c529adb3c56852d6c0207c007eb77508d97",
+  "delivery_sha256": "4098ee65dc8e77098d9283abfefb5242b5d23f6486d99a05a7fd8fee1d9c9900",
+  "summary": "第 1/2 轮全部缺陷均已修复并独立复现：64 例矩阵、两套参考解、三规避与两个变体、双仓库隔离、确定性种子与迁移、6 分支 MANIFEST、补丁边界、7 张真实浏览器截图与可复跑脚本、linkcheck/附件/凭证扫描全部通过；当前题包满足 5 条 AC，可放行。",
+  "reviewed_at": "2026-12-29T00:59:42+08:00",
+  "defects": []
+}
