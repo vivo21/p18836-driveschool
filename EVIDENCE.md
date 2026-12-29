@@ -91,7 +91,8 @@ Applying school.0003_round2_waitlist_ledger... OK
 
 - `solution/fix.patch`：`git diff main solution-ref -- driveschool/`；`git apply --check` 在 main 上退出码 0。
 - `alt/fix.patch`：`git diff main alt-ref -- driveschool/`；`git apply --check` 在 main 上退出码 0。
-- 两补丁只含 `driveschool/` 应用代码与迁移，不含 verifier、证据、文档或清单；补丁应用后的独立克隆复验见 `evidence/runs/patchcheck_*.txt`。
+- 在 main 的独立克隆上应用补丁后，`driveschool/` 树与对应分支完全一致：solution `1a5af9b70d3225437ef1f0b4f45016048a7ee9c8`、alt `516016096145ea7e1b49bd565823864c0648b72b`；分别复跑 verifier 得到 `24 passed`，原始输出 `evidence/runs/patchcheck_sol.txt`、`patchcheck_alt.txt`。
+- 两补丁只含 `driveschool/` 应用代码与迁移，不含 verifier、证据、文档或清单。
 
 ## 8. 独立复核
 
