@@ -1,4 +1,6 @@
 """6 round-1 rule cases: weekly cap, 12-hour boundary, no-show freeze."""
+from datetime import timedelta
+
 import pytest
 
 from conftest import at, book, cancel, make_coach, make_slot, make_student
@@ -55,7 +57,13 @@ def test_round1_cancel_inside_12h_is_no_show_and_no_refund(api, settings):
     resp = book(api, student, slot)
     assert resp.status_code == 201
     settings.DRIVESCHOOL_NOW = at(seconds=1)
-    resp = cancel(api, student, resp.json()["booking"]["id"])
+    spoofed = (slot.starts_at - timedelta(hours=13)).isoformat()
+    resp = cancel(
+        api,
+        student,
+        resp.json()["booking"]["id"],
+        extra={"HTTP_X_CLIENT_NOW": spoofed},
+    )
     assert resp.status_code == 200
     body = resp.json()
     assert body["booking"]["status"] == "no_show"
