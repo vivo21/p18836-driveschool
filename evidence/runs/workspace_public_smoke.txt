@@ -1,0 +1,17 @@
+﻿python.exe : Creating test database for alias 'default'...
+所在位置 行:1 字符: 616
++ ... lic-clone'; & $py driveschool\manage.py test school -v 1 2>&1 | Out-F ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Creating test d...as 'default'...:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+Found 4 test(s).
+System check identified no issues (0 silenced).
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.031s
+
+OK
+Destroying test database for alias 'default'...
+

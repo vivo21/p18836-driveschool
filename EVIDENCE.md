@@ -97,3 +97,9 @@ Applying school.0003_round2_waitlist_ledger... OK
 ## 8. 独立复核
 
 本仓库不把执行方自查或 AI 测试当作真人签字；`review.json` 与独立审查材料在 ClawHunt 工作台订单任务目录与订单回复中单独给出。本次按竞标改正后的题包另做独立复核，结论与材料位置以订单回复为准。
+
+## 9. 公开仓库匿名克隆复验
+
+- 无凭据克隆 `https://github.com/vivo21/p18836-driveschool` 的 `solution-ref` 后运行 verifier：`24 passed in 2.03s`（`evidence/runs/public_clone_solution.txt`）。
+- 同一公开克隆切换到 `alt-ref` 后运行 verifier：`24 passed in 1.63s`（`evidence/runs/public_clone_alt.txt`）。
+- 无凭据克隆 `https://github.com/vivo21/p18836-driveschool-workspace`：只有 `workspace` 分支、单提交 `9ec98b24c4dbcf01124ed09ff9f603fdc2cafdd1`、父提交为空、`driveschool/` 下 24 个源文件、无答案/verifier/证据路径；v1 冒烟测试 `Ran 4 tests in 0.031s`、`OK`（`evidence/runs/workspace_public_check.txt`、`workspace_public_smoke.txt`）。

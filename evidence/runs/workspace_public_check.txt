@@ -1,0 +1,11 @@
+﻿branches: * workspace
+  remotes/origin/workspace
+log: 9ec98b2 driveschool v1 initial workspace (solver-facing, 24 source files)
+parents: 
+source_files: 24
+answer_paths: 
+smoke_exit: 0
+
+OK
+Destroying test database for alias 'default'...
+
