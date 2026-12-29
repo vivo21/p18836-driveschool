@@ -1,7 +1,11 @@
 """5 round-2 waitlist cases: FIFO, 15-minute offer, confirm, rollover, withdraw."""
-import pytest
+import threading
 
-from conftest import at, book, cancel, get_json, make_coach, make_slot, make_student, post_json
+import pytest
+from django.db import close_old_connections
+from django.test import Client
+
+from conftest import NOW, at, book, cancel, get_json, make_coach, make_slot, make_student, post_json
 
 
 def _three_students():
@@ -42,7 +46,7 @@ def test_round2_cancel_offers_15min_window_to_earliest(api):
     assert not any(e["status"] == "offered" for e in offers_c)
 
 
-@pytest.mark.django_db
+@pytest.mark.django_db(transaction=True)
 def test_round2_offer_confirm_gets_slot_and_deducts_lesson(api, settings):
     a, b, c = _three_students()
     coach = make_coach()
@@ -59,6 +63,68 @@ def test_round2_offer_confirm_gets_slot_and_deducts_lesson(api, settings):
     assert balance["balance"] == 4
     assert balance["ledger_sum"] == 4
     assert balance["balanced"] is True
+
+    # Four different offered slots for the same student, confirmed
+    # concurrently: the weekly cap must allow exactly one more confirmation.
+    settings.DRIVESCHOOL_NOW = NOW
+    concurrent_student = make_student(balance=10)
+    coach2 = make_coach()
+    for day in (2, 3):
+        assert book(api, concurrent_student, make_slot(coach2, at(days=day, hours=5))).status_code == 201
+    holder_students = [make_student(balance=5) for _ in range(4)]
+    holder_slots = [make_slot(coach2, at(days=4, hours=5 + index)) for index in range(4)]
+    holder_bookings = []
+    for holder, holder_slot in zip(holder_students, holder_slots):
+        response = book(api, holder, holder_slot)
+        assert response.status_code == 201
+        holder_bookings.append(response.json()["booking"])
+    offered_entries = []
+    for holder_slot in holder_slots:
+        response = book(api, concurrent_student, holder_slot)
+        assert response.status_code == 202
+        offered_entries.append(response.json()["waitlist"])
+    for holder, holder_booking in zip(holder_students, holder_bookings):
+        assert cancel(api, holder, holder_booking["id"]).status_code == 200
+
+    barrier = threading.Barrier(4)
+    results = []
+    lock = threading.Lock()
+
+    def worker(entry_id):
+        close_old_connections()
+        client = Client()
+        try:
+            barrier.wait(timeout=15)
+            response = post_json(
+                client,
+                f"/api/waitlist/{entry_id}/confirm/",
+                {},
+                "student",
+                concurrent_student.id,
+            )
+            with lock:
+                results.append((response.status_code, response.json().get("error")))
+        finally:
+            close_old_connections()
+
+    threads = [threading.Thread(target=worker, args=(entry["id"],)) for entry in offered_entries]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join(20)
+    assert len(results) == 4
+    assert sorted(code for code, _ in results) == [201, 409, 409, 409], results
+    assert sum(1 for code, err in results if code == 409 and err == "weekly_limit_reached") == 3
+    confirmed = sum(
+        1
+        for item in get_json(api, "/api/me/bookings/", "student", concurrent_student.id).json()["bookings"]
+        if item["status"] == "confirmed"
+    )
+    assert confirmed == 3
+    final_balance = get_json(api, "/api/me/balance/", "student", concurrent_student.id).json()
+    assert final_balance["balance"] == 7
+    assert final_balance["ledger_sum"] == 7
+    assert final_balance["balanced"] is True
 
 
 @pytest.mark.django_db

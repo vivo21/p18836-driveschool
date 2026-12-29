@@ -1,5 +1,5 @@
 diff --git a/driveschool/school/services.py b/driveschool/school/services.py
-index a2170a9..4c0013e 100644
+index 4752622..31dbe6a 100644
 --- a/driveschool/school/services.py
 +++ b/driveschool/school/services.py
 @@ -72,8 +72,7 @@ def book_slot(student_id, slot_id, now):
@@ -12,7 +12,17 @@ index a2170a9..4c0013e 100644
  
          offered = WaitlistEntry.objects.filter(slot=slot, status="offered", offer_expires_at__gt=now).exists()
          if Booking.objects.filter(slot=slot, status="confirmed").exists() or offered:
-@@ -190,7 +189,7 @@ def confirm_offer(student_id, entry_id, now):
+@@ -174,8 +173,7 @@ def confirm_offer(student_id, entry_id, now):
+         if entry.status != "offered":
+             raise DomainError("offer_not_active", "该候补邀约当前不可确认。", 409)
+         slot = _lock_slot(entry.slot_id)
+-        # Serialize the per-student weekly-cap check with concurrent bookings
+-        # and with concurrent confirmations of other offers of the same student.
++        # Serialize the per-student weekly-cap check with concurrent offers.
+         Student.objects.select_for_update().get(pk=student_id)
+ 
+         if entry.offer_expires_at is None or now >= entry.offer_expires_at:
+@@ -193,7 +191,7 @@ def confirm_offer(student_id, entry_id, now):
              entry.save(update_fields=["status"])
              _offer_next_locked(slot, now)
              error = DomainError("duplicate_booking", "不能重复预约同一时段。", 409)

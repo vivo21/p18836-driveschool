@@ -449,10 +449,10 @@ index 0000000..cea3a06
 +    return bool(entry.offer_expires_at and now >= entry.offer_expires_at)
 diff --git a/driveschool/school/services.py b/driveschool/school/services.py
 new file mode 100644
-index 0000000..a2170a9
+index 0000000..4752622
 --- /dev/null
 +++ b/driveschool/school/services.py
-@@ -0,0 +1,247 @@
+@@ -0,0 +1,250 @@
 +"""Reference implementation: PostgreSQL row locks serialize the hot paths."""
 +from datetime import timedelta
 +
@@ -629,6 +629,9 @@ index 0000000..a2170a9
 +        if entry.status != "offered":
 +            raise DomainError("offer_not_active", "该候补邀约当前不可确认。", 409)
 +        slot = _lock_slot(entry.slot_id)
++        # Serialize the per-student weekly-cap check with concurrent bookings
++        # and with concurrent confirmations of other offers of the same student.
++        Student.objects.select_for_update().get(pk=student_id)
 +
 +        if entry.offer_expires_at is None or now >= entry.offer_expires_at:
 +            entry.status = "expired"

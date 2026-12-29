@@ -51,21 +51,22 @@ index 2e4d58a..6a92b86 100644
 +admin.site.register(LessonLedger)
 diff --git a/driveschool/school/flow.py b/driveschool/school/flow.py
 new file mode 100644
-index 0000000..5d8af84
+index 0000000..4f60942
 --- /dev/null
 +++ b/driveschool/school/flow.py
-@@ -0,0 +1,315 @@
+@@ -0,0 +1,324 @@
 +"""Alternative correct implementation.
 +
 +Instead of SELECT ... FOR UPDATE row locks on Slot/Student, this version relies
-+on database unique constraints plus conditional UPDATE statements (balance and
-+waitlist status). It passes the same 24 external contract cases.
++on database unique constraints, conditional UPDATE statements (balance and
++waitlist status), and a PostgreSQL transaction-scoped advisory lock for the
++per-student weekly quota. It passes the same 24 external contract cases.
 +"""
 +from datetime import timedelta
 +from zoneinfo import ZoneInfo
 +
 +from django.conf import settings
-+from django.db import IntegrityError, transaction
++from django.db import IntegrityError, connection, transaction
 +from django.db.models import F, Sum
 +
 +from .models import Booking, Freeze, LessonLedger, Slot, Student, WaitlistEntry
@@ -136,6 +137,12 @@ index 0000000..5d8af84
 +    return bool(entry.offer_expires_at and now >= entry.offer_expires_at)
 +
 +
++def _lock_student_quota(student_id):
++    """Serialize the weekly-cap check for one student without SELECT FOR UPDATE."""
++    with connection.cursor() as cursor:
++        cursor.execute("SELECT pg_advisory_xact_lock(%s, %s)", [18836, int(student_id)])
++
++
 +def _offer_next(slot_id, now):
 +    if Booking.objects.filter(slot_id=slot_id, status="confirmed").exists():
 +        return None
@@ -177,52 +184,54 @@ index 0000000..5d8af84
 +
 +def book_slot(student_id, slot_id, now):
 +    slot = Slot.objects.select_related("coach").get(pk=slot_id)
-+    student = Student.objects.get(pk=student_id)
++    with transaction.atomic():
++        _lock_student_quota(student_id)
++        student = Student.objects.get(pk=student_id)
 +
-+    if active_freeze(student_id, now):
-+        raise DomainError("frozen", "学员在冻结期内，不能预约。", 409)
-+    if Booking.objects.filter(student_id=student_id, slot_id=slot_id, status__in=["confirmed", "no_show"]).exists():
-+        raise DomainError("duplicate_booking", "不能重复预约同一时段。", 409)
-+    if weekly_booking_count(student_id, slot.starts_at) >= WEEKLY_CAP:
-+        raise DomainError("weekly_limit_reached", "同一学员每周最多预约 3 个时段。", 409)
-+
-+    full_or_offered = Booking.objects.filter(slot_id=slot_id, status="confirmed").exists() or WaitlistEntry.objects.filter(
-+        slot_id=slot_id, status="offered", offer_expires_at__gt=now
-+    ).exists()
-+    if full_or_offered:
-+        return _join_waitlist(student_id, slot_id, now)
-+
-+    if student.lesson_balance < 1:
-+        raise DomainError("insufficient_lessons", "课时余额不足。", 409)
-+
-+    try:
-+        with transaction.atomic():
-+            updated = Student.objects.filter(pk=student_id, lesson_balance__gte=1).update(
-+                lesson_balance=F("lesson_balance") - 1
-+            )
-+            if not updated:
-+                raise DomainError("insufficient_lessons", "课时余额不足。", 409)
-+            booking = Booking.objects.create(
-+                student_id=student_id,
-+                slot_id=slot_id,
-+                status="confirmed",
-+                created_at=now,
-+            )
-+            LessonLedger.objects.create(
-+                student_id=student_id,
-+                delta=-1,
-+                reason="booking",
-+                booking=booking,
-+                memo="预约扣减 1 学时（条件更新）",
-+                created_at=now,
-+            )
-+            return "booking", booking
-+    except IntegrityError:
++        if active_freeze(student_id, now):
++            raise DomainError("frozen", "学员在冻结期内，不能预约。", 409)
 +        if Booking.objects.filter(student_id=student_id, slot_id=slot_id, status__in=["confirmed", "no_show"]).exists():
 +            raise DomainError("duplicate_booking", "不能重复预约同一时段。", 409)
-+        if Booking.objects.filter(slot_id=slot_id, status="confirmed").exists():
++        if weekly_booking_count(student_id, slot.starts_at) >= WEEKLY_CAP:
++            raise DomainError("weekly_limit_reached", "同一学员每周最多预约 3 个时段。", 409)
++
++        full_or_offered = Booking.objects.filter(slot_id=slot_id, status="confirmed").exists() or WaitlistEntry.objects.filter(
++            slot_id=slot_id, status="offered", offer_expires_at__gt=now
++        ).exists()
++        if full_or_offered:
 +            return _join_waitlist(student_id, slot_id, now)
-+        raise DomainError("slot_full", "该时段已被占用。", 409)
++
++        if student.lesson_balance < 1:
++            raise DomainError("insufficient_lessons", "课时余额不足。", 409)
++
++        try:
++            with transaction.atomic():
++                updated = Student.objects.filter(pk=student_id, lesson_balance__gte=1).update(
++                    lesson_balance=F("lesson_balance") - 1
++                )
++                if not updated:
++                    raise DomainError("insufficient_lessons", "课时余额不足。", 409)
++                booking = Booking.objects.create(
++                    student_id=student_id,
++                    slot_id=slot_id,
++                    status="confirmed",
++                    created_at=now,
++                )
++                LessonLedger.objects.create(
++                    student_id=student_id,
++                    delta=-1,
++                    reason="booking",
++                    booking=booking,
++                    memo="预约扣减 1 学时（条件更新）",
++                    created_at=now,
++                )
++                return "booking", booking
++        except IntegrityError:
++            if Booking.objects.filter(student_id=student_id, slot_id=slot_id, status__in=["confirmed", "no_show"]).exists():
++                raise DomainError("duplicate_booking", "不能重复预约同一时段。", 409)
++            if Booking.objects.filter(slot_id=slot_id, status="confirmed").exists():
++                return _join_waitlist(student_id, slot_id, now)
++            raise DomainError("slot_full", "该时段已被占用。", 409)
 +
 +
 +def cancel_booking(student_id, booking_id, now, client_now=None):
@@ -286,17 +295,17 @@ index 0000000..5d8af84
 +
 +
 +def confirm_offer(student_id, entry_id, now):
-+    entry = WaitlistEntry.objects.select_related("student", "slot", "slot__coach").filter(pk=entry_id).first()
-+    if not entry:
-+        raise WaitlistEntry.DoesNotExist
-+    if entry.student_id != student_id:
-+        raise DomainError("forbidden", "只能确认自己的候补邀约。", 403)
-+    if entry.status != "offered":
-+        raise DomainError("offer_not_active", "该候补邀约当前不可确认。", 409)
-+
 +    error = None
 +    booking = None
 +    with transaction.atomic():
++        _lock_student_quota(student_id)
++        entry = WaitlistEntry.objects.select_related("student", "slot", "slot__coach").filter(pk=entry_id).first()
++        if not entry:
++            raise WaitlistEntry.DoesNotExist
++        if entry.student_id != student_id:
++            raise DomainError("forbidden", "只能确认自己的候补邀约。", 403)
++        if entry.status != "offered":
++            raise DomainError("offer_not_active", "该候补邀约当前不可确认。", 409)
 +        if entry.offer_expires_at is None or now >= entry.offer_expires_at:
 +            WaitlistEntry.objects.filter(pk=entry.id, status="offered").update(status="expired")
 +            error = DomainError("offer_expired", "候补确认窗已过期，名额将顺延给下一位。", 409)
