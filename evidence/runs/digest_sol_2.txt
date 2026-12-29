@@ -1,0 +1,24 @@
+﻿{
+  "students": {
+    "count": 300,
+    "sha256": "378bf3a1f0ba1045c3b6a787c687d3bc4d0b323e8c02ffefd7840fcbc3e31cea"
+  },
+  "coaches": {
+    "count": 40,
+    "sha256": "f6346b7a6ad7a31e495285951493ee645f8b9a9dff0597fa623b02a5301b51e7"
+  },
+  "slots": {
+    "count": 800,
+    "sha256": "1b15dd0f6a38a832f249e2f226d4fa55d3ea82d71b047c63af3d4b2ab506d360"
+  },
+  "bookings": {
+    "count": 600,
+    "sha256": "7955351787bbcec4d165d413fc7f4cc99c5a1bc11e4504dedf370a0e0fbcabee"
+  },
+  "ledger": {
+    "count": 400,
+    "sha256": "187cfaa06eecb1e7fd99bc56a8dfe502c54e58bc636b5c2baa04cea3ec3d7bd4"
+  }
+}
+ledger_entries= 400
+balance_mismatch= 0

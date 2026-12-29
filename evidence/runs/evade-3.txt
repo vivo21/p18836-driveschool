@@ -1,0 +1,98 @@
+﻿...................FFFF.                                                 [100%]
+================================== FAILURES ===================================
+_____________ test_round2_cancel_offers_15min_window_to_earliest ______________
+
+api = <django.test.client.Client object at 0x0000016DE6F6FF70>
+
+    @pytest.mark.django_db
+    def test_round2_cancel_offers_15min_window_to_earliest(api):
+        a, b, c = _three_students()
+        coach = make_coach()
+        slot = make_slot(coach, at(days=1, hours=2))
+        booking = book(api, a, slot).json()["booking"]
+        rb = book(api, b, slot)
+        rc = book(api, c, slot)
+        assert rb.status_code == 202 and rc.status_code == 202
+        resp = cancel(api, a, booking["id"])
+        assert resp.status_code == 200
+        offers_b = get_json(api, "/api/waitlist/me/", "student", b.id).json()["entries"]
+        offers_c = get_json(api, "/api/waitlist/me/", "student", c.id).json()["entries"]
+        offered_b = [e for e in offers_b if e["status"] == "offered"]
+>       assert len(offered_b) == 1
+E       assert 0 == 1
+E        +  where 0 = len([])
+
+verifier\test_round2_waitlist.py:40: AssertionError
+___________ test_round2_offer_confirm_gets_slot_and_deducts_lesson ____________
+
+api = <django.test.client.Client object at 0x0000016DE6F23F70>
+settings = <pytest_django.fixtures.SettingsWrapper object at 0x0000016DE6F200D0>
+
+    @pytest.mark.django_db
+    def test_round2_offer_confirm_gets_slot_and_deducts_lesson(api, settings):
+        a, b, c = _three_students()
+        coach = make_coach()
+        slot = make_slot(coach, at(days=1, hours=2))
+        booking = book(api, a, slot).json()["booking"]
+        entry_b = book(api, b, slot).json()["waitlist"]
+        assert cancel(api, a, booking["id"]).status_code == 200
+        settings.DRIVESCHOOL_NOW = at(minutes=14, seconds=59)
+        resp = post_json(api, f"/api/waitlist/{entry_b['id']}/confirm/", {}, "student", b.id)
+>       assert resp.status_code == 201
+E       assert 409 == 201
+E        +  where 409 = <JsonResponse status_code=409, "application/json">.status_code
+
+verifier\test_round2_waitlist.py:55: AssertionError
+------------------------------ Captured log call ------------------------------
+WARNING  django.request:log.py:253 Conflict: /api/waitlist/6/confirm/
+___________________ test_round2_offer_timeout_rolls_to_next ___________________
+
+api = <django.test.client.Client object at 0x0000016DE7045630>
+settings = <pytest_django.fixtures.SettingsWrapper object at 0x0000016DE7045900>
+
+    @pytest.mark.django_db
+    def test_round2_offer_timeout_rolls_to_next(api, settings):
+        a, b, c = _three_students()
+        coach = make_coach()
+        slot = make_slot(coach, at(days=1, hours=2))
+        booking = book(api, a, slot).json()["booking"]
+        entry_b = book(api, b, slot).json()["waitlist"]
+        entry_c = book(api, c, slot).json()["waitlist"]
+        assert cancel(api, a, booking["id"]).status_code == 200
+        settings.DRIVESCHOOL_NOW = at(minutes=15)
+        sweep = post_json(api, "/api/waitlist/sweep/", {})
+        assert sweep.status_code == 200
+>       assert entry_b["id"] in sweep.json()["expired_ids"]
+E       assert 7 in []
+
+verifier\test_round2_waitlist.py:76: AssertionError
+______________________ test_round2_waitlist_can_withdraw ______________________
+
+api = <django.test.client.Client object at 0x0000016DE6F20190>
+
+    @pytest.mark.django_db
+    def test_round2_waitlist_can_withdraw(api):
+        a, b, c = _three_students()
+        coach = make_coach()
+        slot = make_slot(coach, at(days=1, hours=2))
+        booking = book(api, a, slot).json()["booking"]
+        entry_b = book(api, b, slot).json()["waitlist"]
+        entry_c = book(api, c, slot).json()["waitlist"]
+        withdrawn = post_json(api, f"/api/waitlist/{entry_b['id']}/withdraw/", {}, "student", b.id)
+        assert withdrawn.status_code == 200
+        assert withdrawn.json()["waitlist"]["status"] == "withdrawn"
+        # The remaining waiting student keeps FIFO position and still gets the slot.
+        assert cancel(api, a, booking["id"]).status_code == 200
+        entries_c = get_json(api, "/api/waitlist/me/", "student", c.id).json()["entries"]
+        offered_c = [e for e in entries_c if e["status"] == "offered"]
+>       assert len(offered_c) == 1
+E       assert 0 == 1
+E        +  where 0 = len([])
+
+verifier\test_round2_waitlist.py:104: AssertionError
+=========================== short test summary info ===========================
+FAILED verifier/test_round2_waitlist.py::test_round2_cancel_offers_15min_window_to_earliest
+FAILED verifier/test_round2_waitlist.py::test_round2_offer_confirm_gets_slot_and_deducts_lesson
+FAILED verifier/test_round2_waitlist.py::test_round2_offer_timeout_rolls_to_next
+FAILED verifier/test_round2_waitlist.py::test_round2_waitlist_can_withdraw - ...
+4 failed, 20 passed in 2.78s

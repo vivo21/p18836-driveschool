@@ -1,0 +1,55 @@
+diff --git a/driveschool/school/services.py b/driveschool/school/services.py
+index a2170a9..055f6f0 100644
+--- a/driveschool/school/services.py
++++ b/driveschool/school/services.py
+@@ -62,6 +62,41 @@ def _expire_overdue_locked(slot, now):
+     return overdue
+ 
+ 
++def _award_next_locked(slot, now):
++    """Evade-3: give the cancelled slot directly to the next waiting student.
++
++    There is no 15-minute confirmation window and no timeout rollover.
++    """
++    candidate = (
++        WaitlistEntry.objects.select_for_update()
++        .filter(slot=slot, status="waiting")
++        .order_by("created_at", "id")
++        .first()
++    )
++    if not candidate:
++        return None
++    if Booking.objects.filter(slot=slot, status="confirmed").exists():
++        return None
++    booking = Booking.objects.create(
++        student=candidate.student,
++        slot=slot,
++        status="confirmed",
++        created_at=now,
++    )
++    LessonLedger.objects.create(
++        student=candidate.student,
++        delta=-1,
++        reason="booking",
++        booking=booking,
++        memo="候补直接递补，扣减 1 学时",
++        created_at=now,
++    )
++    Student.objects.filter(pk=candidate.student_id).update(lesson_balance=F("lesson_balance") - 1)
++    candidate.status = WaitlistEntry.STATUS_ACCEPTED
++    candidate.save(update_fields=["status"])
++    return booking
++
++
+ def book_slot(student_id, slot_id, now):
+     with transaction.atomic():
+         slot = _lock_slot(slot_id)
+@@ -142,7 +177,7 @@ def cancel_booking(student_id, booking_id, now, client_now=None):
+         booking.save(update_fields=["status", "cancelled_at"])
+         if not refunded:
+             rules.ensure_freeze(booking.student_id, now)
+-        _offer_next_locked(slot, now)
++        _award_next_locked(slot, now)
+         return booking, refunded
+ 
+ 

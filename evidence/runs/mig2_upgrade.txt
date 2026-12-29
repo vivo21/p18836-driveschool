@@ -1,0 +1,5 @@
+﻿Operations to perform:
+  Apply all migrations: admin, auth, contenttypes, school, sessions
+Running migrations:
+  Applying school.0002_round1_rules... OK
+  Applying school.0003_round2_waitlist_ledger... OK

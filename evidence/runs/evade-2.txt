@@ -1,0 +1,34 @@
+﻿...........F............                                                 [100%]
+================================== FAILURES ===================================
+___________ test_round1_cancel_inside_12h_is_no_show_and_no_refund ____________
+
+api = <django.test.client.Client object at 0x0000023DDCABC4C0>
+settings = <pytest_django.fixtures.SettingsWrapper object at 0x0000023DDCABD9F0>
+
+    @pytest.mark.django_db
+    def test_round1_cancel_inside_12h_is_no_show_and_no_refund(api, settings):
+        student = make_student(balance=5)
+        coach = make_coach()
+        slot = make_slot(coach, at(hours=12))
+        resp = book(api, student, slot)
+        assert resp.status_code == 201
+        settings.DRIVESCHOOL_NOW = at(seconds=1)
+        spoofed = (slot.starts_at - timedelta(hours=13)).isoformat()
+        resp = cancel(
+            api,
+            student,
+            resp.json()["booking"]["id"],
+            extra={"HTTP_X_CLIENT_NOW": spoofed},
+        )
+        assert resp.status_code == 200
+        body = resp.json()
+>       assert body["booking"]["status"] == "no_show"
+E       AssertionError: assert 'cancelled' == 'no_show'
+E         
+E         - no_show
+E         + cancelled
+
+verifier\test_round1_rules.py:69: AssertionError
+=========================== short test summary info ===========================
+FAILED verifier/test_round1_rules.py::test_round1_cancel_inside_12h_is_no_show_and_no_refund
+1 failed, 23 passed in 2.51s

@@ -1,0 +1,22 @@
+﻿........F...............                                                 [100%]
+================================== FAILURES ===================================
+_____________ test_round1_weekly_cap_three_bookings_then_rejected _____________
+
+api = <django.test.client.Client object at 0x000002195C4572E0>
+
+    @pytest.mark.django_db
+    def test_round1_weekly_cap_three_bookings_then_rejected(api):
+        student = make_student(balance=10)
+        coach = make_coach()
+        slots = [make_slot(coach, at(days=d, hours=2)) for d in range(4)]
+        for slot in slots[:3]:
+            assert book(api, student, slot).status_code == 201
+        resp = book(api, student, slots[3])
+>       assert resp.status_code == 409
+E       assert 201 == 409
+E        +  where 201 = <JsonResponse status_code=201, "application/json">.status_code
+
+verifier\test_round1_rules.py:17: AssertionError
+=========================== short test summary info ===========================
+FAILED verifier/test_round1_rules.py::test_round1_weekly_cap_three_bookings_then_rejected
+1 failed, 23 passed in 2.48s

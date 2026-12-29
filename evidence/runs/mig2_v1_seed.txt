@@ -1,0 +1,1 @@
+﻿seeded students=300 coaches=40 slots=800 bookings=600 ledger_entries=0 seed=20261227 anchor=2026-12-28T01:00:00+00:00

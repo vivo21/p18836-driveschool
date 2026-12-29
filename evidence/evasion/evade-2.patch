@@ -1,0 +1,29 @@
+diff --git a/driveschool/school/services.py b/driveschool/school/services.py
+index a2170a9..15e8960 100644
+--- a/driveschool/school/services.py
++++ b/driveschool/school/services.py
+@@ -4,6 +4,7 @@ from datetime import timedelta
+ from django.db import transaction
+ from django.db.models import F, Sum
+ 
++from common.clock import parse_dt
+ from . import rules
+ from .models import Booking, Freeze, LessonLedger, Slot, Student, WaitlistEntry
+ 
+@@ -121,7 +122,15 @@ def cancel_booking(student_id, booking_id, now, client_now=None):
+             raise DomainError("not_cancellable", "该预约不可取消。", 409)
+         slot = _lock_slot(booking.slot_id)
+ 
+-        if rules.can_cancel_free(slot.starts_at, now):
++        # Evade-2: trust a caller-supplied clock for the 12-hour boundary.
++        decision_now = now
++        if client_now:
++            try:
++                decision_now = parse_dt(client_now)
++            except (TypeError, ValueError):
++                decision_now = now
++
++        if rules.can_cancel_free(slot.starts_at, decision_now):
+             booking.status = "cancelled"
+             booking.cancelled_at = now
+             refunded = True
