@@ -1,0 +1,11 @@
+﻿branches: * workspace
+  remotes/origin/workspace
+log: ae1fd9b workspace: add offline wheelhouse and offline install instructions
+9ec98b2 driveschool v1 initial workspace (solver-facing, 24 source files)
+root_commits: 9ec98b24c4dbcf01124ed09ff9f603fdc2cafdd1
+second_parent: 9ec98b24c4dbcf01124ed09ff9f603fdc2cafdd1
+source_files: 24
+wheelhouse_files: 14
+answer_paths: 
+offline_install: exit 0 (Django 5.1.15, psycopg 3.3.11, wheelhouse 14 files)
+smoke: Ran 4 tests OK

@@ -136,6 +136,6 @@ Applying school.0003_round2_waitlist_ledger... OK
 
 ## 9. 公开仓库匿名克隆复验
 
-- 无凭据克隆 `https://github.com/vivo21/p18836-driveschool` 的 `solution-ref` 后运行 verifier：`24 passed`（最新日志 `evidence/runs/public_clone_solution.txt`）。
-- 同一公开克隆切换到 `alt-ref` 后运行 verifier：`24 passed`（最新日志 `evidence/runs/public_clone_alt.txt`）。
-- 无凭据克隆 `https://github.com/vivo21/p18836-driveschool-workspace`：只有 `workspace` 分支、两个无答案提交（v1 `9ec98b2` + 离线 wheelhouse `ae1fd9b`）、`driveschool/` 下 24 个源文件、无答案/verifier/证据路径；v1 冒烟测试 `Ran 4 tests`、`OK`（`evidence/runs/workspace_public_check.txt`、`workspace_public_smoke.txt`）。
+- 无凭据克隆 `https://github.com/vivo21/p18836-driveschool` 的 `solution-ref`（HEAD `cab73e0b2bd59663c5197aad49b63d01cb19adeb`）后，在 Python 3.13.18 上运行 verifier：`24 passed in 2.84s`（`evidence/runs/public_clone_solution.txt`）。
+- 同一公开仓库取 `alt-ref`（HEAD `dad4556b63655f9dd2cf75c4de6a3c8906980741`）后，在 Python 3.13.18 上运行 verifier：`24 passed in 3.30s`（`evidence/runs/public_clone_alt.txt`）。
+- 无凭据克隆 `https://github.com/vivo21/p18836-driveschool-workspace`：只有 `workspace` 分支、两个无答案提交（根提交 v1 `9ec98b24c4dbcf01124ed09ff9f603fdc2cafdd1`，第二提交离线 wheelhouse `ae1fd9ba746e97905a910ce72984a29c8fe0539e`）、第二提交父提交为根提交、`driveschool/` 下 24 个源文件、14 个 wheelhouse 文件、无答案/verifier/证据路径；使用 Python 3.13 与 `pip install --no-index --find-links wheelhouse -r requirements.txt` 离线安装退出码 0，v1 冒烟测试 `Ran 4 tests`、`OK`（`evidence/runs/workspace_public_offline.txt`）。
