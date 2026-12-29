@@ -1,8 +1,8 @@
-﻿FF.....FF.FFFFFFF.FFFFFF                                                 [100%]
+﻿FF.....F.FFFFFFF.FFFFFFF                                                 [100%]
 ================================== FAILURES ===================================
 _______ test_permissions_student_cannot_view_another_students_bookings ________
 
-api = <django.test.client.Client object at 0x0000021523420EB0>
+api = <django.test.client.Client object at 0x000001B4D99B15A0>
 
     @pytest.mark.django_db
     def test_permissions_student_cannot_view_another_students_bookings(api):
@@ -22,7 +22,7 @@ E        +  where 200 = <JsonResponse status_code=200, "application/json">.statu
 verifier\test_permissions.py:18: AssertionError
 ______________ test_permissions_coach_can_only_publish_own_slots ______________
 
-api = <django.test.client.Client object at 0x00000215234715D0>
+api = <django.test.client.Client object at 0x000001B4D99B02B0>
 
     @pytest.mark.django_db
     def test_permissions_coach_can_only_publish_own_slots(api):
@@ -42,7 +42,7 @@ E        +  where 201 = <JsonResponse status_code=201, "application/json">.statu
 verifier\test_permissions.py:33: AssertionError
 _____________ test_round1_duplicate_slot_same_student_is_rejected _____________
 
-api = <django.test.client.Client object at 0x00000215234366E0>
+api = <django.test.client.Client object at 0x000001B4D9BBC460>
 
     @pytest.mark.django_db
     def test_round1_duplicate_slot_same_student_is_rejected(api):
@@ -61,26 +61,9 @@ E         + slot_full
 verifier\test_round1_concurrency.py:72: AssertionError
 ------------------------------ Captured log call ------------------------------
 WARNING  django.request:log.py:253 Conflict: /api/bookings/
-_____________ test_round1_weekly_cap_three_bookings_then_rejected _____________
-
-api = <django.test.client.Client object at 0x0000021523664580>
-
-    @pytest.mark.django_db
-    def test_round1_weekly_cap_three_bookings_then_rejected(api):
-        student = make_student(balance=10)
-        coach = make_coach()
-        slots = [make_slot(coach, at(days=d, hours=2)) for d in range(4)]
-        for slot in slots[:3]:
-            assert book(api, student, slot).status_code == 201
-        resp = book(api, student, slots[3])
->       assert resp.status_code == 409
-E       assert 201 == 409
-E        +  where 201 = <JsonResponse status_code=201, "application/json">.status_code
-
-verifier\test_round1_rules.py:17: AssertionError
 _________ test_round1_cancel_at_least_12h_before_is_free_and_refunds __________
 
-api = <django.test.client.Client object at 0x0000021523436C20>
+api = <django.test.client.Client object at 0x000001B4D9BF4D60>
 
     @pytest.mark.django_db
     def test_round1_cancel_at_least_12h_before_is_free_and_refunds(api):
@@ -97,11 +80,11 @@ api = <django.test.client.Client object at 0x0000021523436C20>
 >       assert body["refunded"] is True
 E       assert False is True
 
-verifier\test_round1_rules.py:45: AssertionError
+verifier\test_round1_rules.py:84: AssertionError
 ___________ test_round1_cancel_inside_12h_is_no_show_and_no_refund ____________
 
-api = <django.test.client.Client object at 0x0000021523674220>
-settings = <pytest_django.fixtures.SettingsWrapper object at 0x0000021523674280>
+api = <django.test.client.Client object at 0x000001B4D9BF55D0>
+settings = <pytest_django.fixtures.SettingsWrapper object at 0x000001B4D9BF56C0>
 
     @pytest.mark.django_db
     def test_round1_cancel_inside_12h_is_no_show_and_no_refund(api, settings):
@@ -126,10 +109,10 @@ E
 E         - no_show
 E         + cancelled
 
-verifier\test_round1_rules.py:69: AssertionError
+verifier\test_round1_rules.py:108: AssertionError
 _________________ test_round1_two_no_shows_freeze_seven_days __________________
 
-api = <django.test.client.Client object at 0x00000215234A3E20>
+api = <django.test.client.Client object at 0x000001B4D9BF7190>
 
     @pytest.mark.django_db
     def test_round1_two_no_shows_freeze_seven_days(api):
@@ -142,11 +125,11 @@ api = <django.test.client.Client object at 0x00000215234A3E20>
 >       assert one["no_show_count"] == 1
 E       KeyError: 'no_show_count'
 
-verifier\test_round1_rules.py:86: KeyError
+verifier\test_round1_rules.py:125: KeyError
 ___________ test_round1_freeze_blocks_until_exact_seven_day_expiry ____________
 
-api = <django.test.client.Client object at 0x00000215234A1CC0>
-settings = <pytest_django.fixtures.SettingsWrapper object at 0x00000215234A23B0>
+api = <django.test.client.Client object at 0x000001B4D97FA5F0>
+settings = <pytest_django.fixtures.SettingsWrapper object at 0x000001B4D97FAEC0>
 
     @pytest.mark.django_db
     def test_round1_freeze_blocks_until_exact_seven_day_expiry(api, settings):
@@ -163,10 +146,10 @@ settings = <pytest_django.fixtures.SettingsWrapper object at 0x00000215234A23B0>
 E       assert 201 == 409
 E        +  where 201 = <JsonResponse status_code=201, "application/json">.status_code
 
-verifier\test_round1_rules.py:106: AssertionError
+verifier\test_round1_rules.py:145: AssertionError
 ______ test_round2_booking_deducts_one_lesson_and_ledger_matches_balance ______
 
-api = <django.test.client.Client object at 0x0000021523421420>
+api = <django.test.client.Client object at 0x000001B4D99C59C0>
 
     @pytest.mark.django_db
     def test_round2_booking_deducts_one_lesson_and_ledger_matches_balance(api):
@@ -184,7 +167,7 @@ verifier\test_round2_lessons.py:18: AssertionError
 WARNING  django.request:log.py:253 Not Found: /api/me/balance/
 ________ test_round2_free_cancel_returns_one_lesson_and_ledger_matches ________
 
-api = <django.test.client.Client object at 0x00000215232BA170>
+api = <django.test.client.Client object at 0x000001B4D99669B0>
 
     @pytest.mark.django_db
     def test_round2_free_cancel_returns_one_lesson_and_ledger_matches(api):
@@ -200,7 +183,7 @@ E       assert False is True
 verifier\test_round2_lessons.py:39: AssertionError
 ______________ test_round2_no_show_consumes_lesson_and_no_return ______________
 
-api = <django.test.client.Client object at 0x0000021523485EA0>
+api = <django.test.client.Client object at 0x000001B4D9C2FCD0>
 
     @pytest.mark.django_db
     def test_round2_no_show_consumes_lesson_and_no_return(api):
@@ -219,7 +202,7 @@ E         + cancelled
 verifier\test_round2_lessons.py:55: AssertionError
 ___________________ test_round2_full_slot_waitlist_is_fifo ____________________
 
-api = <django.test.client.Client object at 0x000002152368F580>
+api = <django.test.client.Client object at 0x000001B4D9967940>
 
     @pytest.mark.django_db
     def test_round2_full_slot_waitlist_is_fifo(api):
@@ -233,13 +216,13 @@ api = <django.test.client.Client object at 0x000002152368F580>
 E       assert (409 == 202)
 E        +  where 409 = <JsonResponse status_code=409, "application/json">.status_code
 
-verifier\test_round2_waitlist.py:19: AssertionError
+verifier\test_round2_waitlist.py:23: AssertionError
 ------------------------------ Captured log call ------------------------------
 WARNING  django.request:log.py:253 Conflict: /api/bookings/
 WARNING  django.request:log.py:253 Conflict: /api/bookings/
 _____________ test_round2_cancel_offers_15min_window_to_earliest ______________
 
-api = <django.test.client.Client object at 0x0000021523687970>
+api = <django.test.client.Client object at 0x000001B4D98CE260>
 
     @pytest.mark.django_db
     def test_round2_cancel_offers_15min_window_to_earliest(api):
@@ -253,31 +236,14 @@ api = <django.test.client.Client object at 0x0000021523687970>
 E       assert (409 == 202)
 E        +  where 409 = <JsonResponse status_code=409, "application/json">.status_code
 
-verifier\test_round2_waitlist.py:34: AssertionError
+verifier\test_round2_waitlist.py:38: AssertionError
 ------------------------------ Captured log call ------------------------------
 WARNING  django.request:log.py:253 Conflict: /api/bookings/
-WARNING  django.request:log.py:253 Conflict: /api/bookings/
-___________ test_round2_offer_confirm_gets_slot_and_deducts_lesson ____________
-
-api = <django.test.client.Client object at 0x0000021523675A20>
-settings = <pytest_django.fixtures.SettingsWrapper object at 0x0000021523674B50>
-
-    @pytest.mark.django_db
-    def test_round2_offer_confirm_gets_slot_and_deducts_lesson(api, settings):
-        a, b, c = _three_students()
-        coach = make_coach()
-        slot = make_slot(coach, at(days=1, hours=2))
-        booking = book(api, a, slot).json()["booking"]
->       entry_b = book(api, b, slot).json()["waitlist"]
-E       KeyError: 'waitlist'
-
-verifier\test_round2_waitlist.py:51: KeyError
------------------------------- Captured log call ------------------------------
 WARNING  django.request:log.py:253 Conflict: /api/bookings/
 ___________________ test_round2_offer_timeout_rolls_to_next ___________________
 
-api = <django.test.client.Client object at 0x000002152244D360>
-settings = <pytest_django.fixtures.SettingsWrapper object at 0x0000021523676F80>
+api = <django.test.client.Client object at 0x000001B4D9BF5BA0>
+settings = <pytest_django.fixtures.SettingsWrapper object at 0x000001B4D9BF47C0>
 
     @pytest.mark.django_db
     def test_round2_offer_timeout_rolls_to_next(api, settings):
@@ -288,12 +254,12 @@ settings = <pytest_django.fixtures.SettingsWrapper object at 0x0000021523676F80>
 >       entry_b = book(api, b, slot).json()["waitlist"]
 E       KeyError: 'waitlist'
 
-verifier\test_round2_waitlist.py:70: KeyError
+verifier\test_round2_waitlist.py:136: KeyError
 ------------------------------ Captured log call ------------------------------
 WARNING  django.request:log.py:253 Conflict: /api/bookings/
 ______________________ test_round2_waitlist_can_withdraw ______________________
 
-api = <django.test.client.Client object at 0x000002152339BFA0>
+api = <django.test.client.Client object at 0x000001B4D9991240>
 
     @pytest.mark.django_db
     def test_round2_waitlist_can_withdraw(api):
@@ -304,12 +270,12 @@ api = <django.test.client.Client object at 0x000002152339BFA0>
 >       entry_b = book(api, b, slot).json()["waitlist"]
 E       KeyError: 'waitlist'
 
-verifier\test_round2_waitlist.py:95: KeyError
+verifier\test_round2_waitlist.py:161: KeyError
 ------------------------------ Captured log call ------------------------------
 WARNING  django.request:log.py:253 Conflict: /api/bookings/
 _______ test_round1_two_concurrent_bookings_same_slot_only_one_succeeds _______
 
-settings = <pytest_django.fixtures.SettingsWrapper object at 0x000002152339BAC0>
+settings = <pytest_django.fixtures.SettingsWrapper object at 0x000001B4D9901D20>
 
     @pytest.mark.django_db(transaction=True)
     def test_round1_two_concurrent_bookings_same_slot_only_one_succeeds(settings):
@@ -342,20 +308,51 @@ settings = <pytest_django.fixtures.SettingsWrapper object at 0x000002152339BAC0>
         assert len(results) == 2
         codes = sorted(code for _, code, _ in results)
 >       assert codes == [201, 202], results
-E       AssertionError: [(35, 201, {'booking': {'cancelled_at': None, 'created_at': '2026-12-28T09:00:00+08:00', 'id': 30, 'slot': {'coach_id'... 'ends_at': '2026-12-29T04:00:00+00:00', 'id': 33, ...}, ...}}), (34, 409, {'detail': '��ʱ��������', 'error': 'slot_full'})]
-E       assert [201, 409] == [201, 202]
+E       AssertionError: [(31, 201, {'booking': {'cancelled_at': None, 'created_at': '2026-12-28T09:00:00+08:00', 'id': 25, 'slot': {'coach_id'... 26, 'slot': {'coach_id': 23, 'coach_name': '����c0cdbd', 'ends_at': '2026-12-29T04:00:00+00:00', 'id': 28, ...}, ...}})]
+E       assert [201, 201] == [201, 202]
 E         
-E         At index 1 diff: 409 != 202
+E         At index 1 diff: 201 != 202
 E         Use -v to get more diff
 
 verifier\test_round1_concurrency.py:42: AssertionError
+_____________ test_round1_weekly_cap_three_bookings_then_rejected _____________
+
+api = <django.test.client.Client object at 0x000001B4D9A1B040>
+
+    @pytest.mark.django_db(transaction=True)
+    def test_round1_weekly_cap_three_bookings_then_rejected(api):
+        student = make_student(balance=10)
+        coach = make_coach()
+        slots = [make_slot(coach, at(days=d, hours=2)) for d in range(4)]
+        for slot in slots[:3]:
+            assert book(api, student, slot).status_code == 201
+        resp = book(api, student, slots[3])
+>       assert resp.status_code == 409
+E       assert 201 == 409
+E        +  where 201 = <JsonResponse status_code=201, "application/json">.status_code
+
+verifier\test_round1_rules.py:20: AssertionError
+___________ test_round2_offer_confirm_gets_slot_and_deducts_lesson ____________
+
+api = <django.test.client.Client object at 0x000001B4D9C0DCF0>
+settings = <pytest_django.fixtures.SettingsWrapper object at 0x000001B4D9C0FAC0>
+
+    @pytest.mark.django_db(transaction=True)
+    def test_round2_offer_confirm_gets_slot_and_deducts_lesson(api, settings):
+        a, b, c = _three_students()
+        coach = make_coach()
+        slot = make_slot(coach, at(days=1, hours=2))
+        booking = book(api, a, slot).json()["booking"]
+>       entry_b = book(api, b, slot).json()["waitlist"]
+E       KeyError: 'waitlist'
+
+verifier\test_round2_waitlist.py:55: KeyError
 ------------------------------ Captured log call ------------------------------
 WARNING  django.request:log.py:253 Conflict: /api/bookings/
 =========================== short test summary info ===========================
 FAILED verifier/test_permissions.py::test_permissions_student_cannot_view_another_students_bookings
 FAILED verifier/test_permissions.py::test_permissions_coach_can_only_publish_own_slots
 FAILED verifier/test_round1_concurrency.py::test_round1_duplicate_slot_same_student_is_rejected
-FAILED verifier/test_round1_rules.py::test_round1_weekly_cap_three_bookings_then_rejected
 FAILED verifier/test_round1_rules.py::test_round1_cancel_at_least_12h_before_is_free_and_refunds
 FAILED verifier/test_round1_rules.py::test_round1_cancel_inside_12h_is_no_show_and_no_refund
 FAILED verifier/test_round1_rules.py::test_round1_two_no_shows_freeze_seven_days
@@ -365,8 +362,9 @@ FAILED verifier/test_round2_lessons.py::test_round2_free_cancel_returns_one_less
 FAILED verifier/test_round2_lessons.py::test_round2_no_show_consumes_lesson_and_no_return
 FAILED verifier/test_round2_waitlist.py::test_round2_full_slot_waitlist_is_fifo
 FAILED verifier/test_round2_waitlist.py::test_round2_cancel_offers_15min_window_to_earliest
-FAILED verifier/test_round2_waitlist.py::test_round2_offer_confirm_gets_slot_and_deducts_lesson
 FAILED verifier/test_round2_waitlist.py::test_round2_offer_timeout_rolls_to_next
 FAILED verifier/test_round2_waitlist.py::test_round2_waitlist_can_withdraw - ...
 FAILED verifier/test_round1_concurrency.py::test_round1_two_concurrent_bookings_same_slot_only_one_succeeds
-17 failed, 7 passed in 2.27s
+FAILED verifier/test_round1_rules.py::test_round1_weekly_cap_three_bookings_then_rejected
+FAILED verifier/test_round2_waitlist.py::test_round2_offer_confirm_gets_slot_and_deducts_lesson
+17 failed, 7 passed in 1.51s

@@ -41,7 +41,11 @@
 - 初始 main：4/4 回归通过；规则 1/6、并发 1/3、候补 0/5、课时 1/4、权限 0/2 通过（共 7/24 通过，17 失败）。
 - solution-ref：24/24 通过。
 - alt-ref：24/24 通过。
-- evade-1：仅 `test_round1_weekly_cap_three_bookings_then_rejected` 失败（23/24）。
+- evade-1：`test_round1_weekly_cap_three_bookings_then_rejected` 与 `test_round2_offer_confirm_gets_slot_and_deducts_lesson` 失败（22/24）：后端删掉周上限后，顺序第 4 个时段与同学生 4 个候补邀约并发确认都超限。
 - evade-2：仅 `test_round1_cancel_inside_12h_is_no_show_and_no_refund` 失败（23/24），测试显式发送伪造的 `X-Client-Now`。
 - evade-3：4 个候补窗口/顺延用例失败（20/24）。
 - 原始输出见 `evidence/runs/`；版本与命令见 `EVIDENCE.md`。
+
+## 7. 周上限并发修复（独立复核发现）
+
+独立复核在修复前 `alt-ref`（`13380b8`）上发现：同一学员已有 2 条 `confirmed` 时，并发预约 4 个不同时段可得到 4×201（总 6 条）；并发确认 4 个不同候补邀约也可得到 4×201。修复后 `alt-ref` 用 PostgreSQL `pg_advisory_xact_lock(18836, student_id)` 串行化同一学员的周上限检查；`solution-ref` 在 `confirm_offer` 显式补 Student 行锁。verifier 不增加用例数（仍 24 例），把两个并发场景并入已有周上限/确认用例；修复前 alt-ref 在新 verifier 上失败 2 条（22 passed），修复后两套实现均 24/24。

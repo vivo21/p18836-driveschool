@@ -1,9 +1,9 @@
-﻿...........F............                                                 [100%]
+﻿..........F.............                                                 [100%]
 ================================== FAILURES ===================================
 ___________ test_round1_cancel_inside_12h_is_no_show_and_no_refund ____________
 
-api = <django.test.client.Client object at 0x0000023DDCABC4C0>
-settings = <pytest_django.fixtures.SettingsWrapper object at 0x0000023DDCABD9F0>
+api = <django.test.client.Client object at 0x0000011E1D2EE950>
+settings = <pytest_django.fixtures.SettingsWrapper object at 0x0000011E1D2EC460>
 
     @pytest.mark.django_db
     def test_round1_cancel_inside_12h_is_no_show_and_no_refund(api, settings):
@@ -28,7 +28,7 @@ E
 E         - no_show
 E         + cancelled
 
-verifier\test_round1_rules.py:69: AssertionError
+verifier\test_round1_rules.py:108: AssertionError
 =========================== short test summary info ===========================
 FAILED verifier/test_round1_rules.py::test_round1_cancel_inside_12h_is_no_show_and_no_refund
-1 failed, 23 passed in 2.51s
+1 failed, 23 passed in 2.38s
