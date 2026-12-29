@@ -101,6 +101,8 @@ def api_bookings(request):
     if not slot:
         return error("slot_not_found", "时段不存在。", 404)
     when = clock_now()
+    if student.lesson_balance < 1:
+        return error("insufficient_lessons", "课时余额不足。", 409)
     if slot.is_full:
         return error("slot_full", "该时段已满。", 409)
     booking = Booking.objects.create(
