@@ -1,11 +1,18 @@
 ﻿branches: * workspace
   remotes/origin/workspace
-log: ae1fd9b workspace: add offline wheelhouse and offline install instructions
+head: fa5470416a544edb4fe85d9ca8a2a50b5edf0582
+log: fa54704 docs(workspace): remove unavailable requirements-verifier reference from solver TASK
+bbfc436 docs: document runserver bind 0.0.0.0:8212
+ae1fd9b workspace: add offline wheelhouse and offline install instructions
 9ec98b2 driveschool v1 initial workspace (solver-facing, 24 source files)
 root_commits: 9ec98b24c4dbcf01124ed09ff9f603fdc2cafdd1
-second_parent: 9ec98b24c4dbcf01124ed09ff9f603fdc2cafdd1
 source_files: 24
 wheelhouse_files: 14
 answer_paths: 
-offline_install: exit 0 (Django 5.1.15, psycopg 3.3.11, wheelhouse 14 files)
-smoke: Ran 4 tests OK
+verifier_ref_in_TASK: 
+offline_install_exit=0
+smoke_exit=0
+
+OK
+Destroying test database for alias 'default'...
+

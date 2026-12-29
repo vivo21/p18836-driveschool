@@ -1,312 +1,134 @@
 {
   "verdict": "pass",
-  "reviewed_commit": "0a24adcc5329cf604ac7f2705a6a9130d37ca231",
-  "reviewed_at": "2026-12-30T01:41:16+08:00",
+  "reviewed_commit": "ababa7b675a55573a71196d08da2d12085650674",
+  "reviewed_at": "2026-12-30T01:57:38+08:00",
   "reviewer": "independent-reviewer",
-  "scope": "Second independent review of the driveschool package after the first-round fail at main 32c36b1. Fresh anonymous clones, Python 3.13.18 venvs, six-branch matrix, independent four-thread concurrency tests, offline wheelhouse checks, equivalence rerun, and platform/history record checks. No old clones or execution-party conclusions were reused.",
-  "summary": "技术复核通过（pass）。上一轮全部阻断项已独立复验为已修复：旧 alt-ref 13380b8 在自建 4 线程跨时段场景下仍突破每周上限（实测总 4 或 6 条）；新 solution-ref cab73e0 与新 alt-ref dad4556 始终为 1x201+3x409、总 3 条，CACHED=LEDGER_SUM=7、BOOKING_LEDGER=3，不丢账。Python 3.13.18 六分支结果复现：main 17F/7P；solution-ref/alt-ref 各 24P；evade-1 2F/22P（均周上限）；evade-2 1F/23P；evade-3 4F/20P。离线 wheelhouse 14 个、3.13 离线安装成功、workspace v1 4 tests OK；等价性输出 197 行、两分支一致；SOURCES 已列 Playwright Apache-2.0；新仓库无 classdesk/64 例日志与凭据。发布前另有两条文档/引用条件：EVIDENCE.md:135 引用的公开 review-round3 分支/REVIEW-ROUND3.md 当前不存在；workspace TASK.md:42 引用的 requirements-verifier.txt 在 workspace 中不存在。",
-  "reviewed_commit_full_history_note": "Previous reviewed commit 32c36b17d5afa5c3fac7fe2e156ee30616f032d1 was fail. This report supersedes it for the new commit 0a24adcc5329cf604ac7f2705a6a9130d37ca231.",
+  "review_type": "final pre-release closure review",
+  "review_branch": "review-round3",
+  "review_branch_current_commit": "b1e034a21fae8a6aa1c69f4f8523143cd2f00bbf",
+  "review_branch_note": "The public review-round3 branch currently points to b1e034a and contains the previous pass report. The publisher will overwrite it with this final report, creating a new branch commit; review_branch remains review-round3.",
+  "scope": "Final closure review after E1 fix. Anonymous ls-remote, anonymous fetch/worktree readback of main ababa7b, MANIFEST recomputation, diff check, and confirmation that D1/D2/E1 are closed. No application code or verifier changed.",
+  "summary": "Final pass. D1, D2 and E1 are all closed and defects is empty. E1: main ababa7b, MANIFEST recomputed as 107 entries, bad=0, missing=0; evidence/runs/workspace_public_offline.txt now records workspace HEAD fa54704, the TASK requirements-verifier removal, offline_install_exit=0, smoke_exit=0 and OK, with actual SHA-256 230520d8... matching MANIFEST.sha256:76. c0272f6..ababa7b only changes that evidence file (MANIFEST.sha256 has no diff because the updated evidence file matches the manifest entry already written at c0272f6). D1: public review-round3@b1e034a exists with four review files, all raw/blob HTTP 200. D2: workspace fa54704 TASK uses requirements.txt, 24 source files, 14 wheels, no answer paths; Python 3.13.18 offline install exit 0 and v1 smoke Ran 4 tests, OK. main/candidate ababa7b; solution-ref/alt-ref/evade-1/2/3 SHAs unchanged, so the previously verified six-branch matrix and four-thread concurrency results remain valid.",
+  "d1_closed": true,
+  "d2_closed": true,
+  "e1_closed": true,
+  "d1_evidence": "review-round3@b1e034a exists; REVIEW-ROUND3.md/.json and REVIEW-CLASSDESK-ROUND3.md/.json present; anonymous raw and GitHub blob URLs returned HTTP 200 for all four.",
+  "d2_evidence": "workspace fa5470416a544edb4fe85d9ca8a2a50b5edf0582; TASK.md uses -r requirements.txt and no requirements-verifier.txt reference; 48 total files, 24 driveschool source files, 14 wheels, no answer paths; Python 3.13.18 offline install exit 0; manage.py test school => Ran 4 tests in 0.036s, OK, exit 0.",
+  "e1_evidence": "MANIFEST at ababa7b recomputed: entries 107, bad 0, missing 0. evidence/runs/workspace_public_offline.txt actual SHA-256 230520d8c53df7564568879eaf217f558b82d80d0de6d60fe2b068a42bfbda7a equals MANIFEST.sha256:76. File content now includes head fa54704, log fa54704/bbfc436/ae1fd9b/9ec98b2, root 9ec98b2, source_files 24, wheelhouse_files 14, empty answer_paths, empty verifier_ref_in_TASK, offline_install_exit=0, smoke_exit=0, OK. Diff c0272f6..ababa7b only modifies evidence/runs/workspace_public_offline.txt; MANIFEST.sha256 is unchanged because the updated file hash already matches the manifest entry written at c0272f6.",
   "repositories": {
     "package": {
-      "url": "https://github.com/vivo21/p18836-driveschool",
-      "main": "0a24adcc5329cf604ac7f2705a6a9130d37ca231",
-      "candidate": "0a24adcc5329cf604ac7f2705a6a9130d37ca231",
+      "main": "ababa7b675a55573a71196d08da2d12085650674",
+      "candidate": "ababa7b675a55573a71196d08da2d12085650674",
+      "review_round3": "b1e034a21fae8a6aa1c69f4f8523143cd2f00bbf",
       "solution_ref": "cab73e0b2bd59663c5197aad49b63d01cb19adeb",
       "alt_ref": "dad4556b63655f9dd2cf75c4de6a3c8906980741",
       "evade_1": "d84cb6193caec74c44dcd8fe8cf6eb8baca26e71",
       "evade_2": "d85f9d45cf19c1a9dc6adf7ca5c0df3d2030854b",
-      "evade_3": "da97cc74c9df6e9775e4d37f842ae88fb847ce6e",
-      "review_branch_present": false,
-      "review_round3_file_present": false
+      "evade_3": "da97cc74c9df6e9775e4d37f842ae88fb847ce6e"
     },
     "workspace": {
-      "url": "https://github.com/vivo21/p18836-driveschool-workspace",
       "branch": "workspace",
-      "head": "ae1fd9ba746e97905a910ce72984a29c8fe0539e",
-      "root_commit": "9ec98b24c4dbcf01124ed09ff9f603fdc2cafdd1",
-      "commits": 2,
+      "head": "fa5470416a544edb4fe85d9ca8a2a50b5edf0582",
       "total_files": 48,
       "driveschool_source_files": 24,
       "wheelhouse_files": 14,
-      "answer_paths_found": false,
-      "task_references_missing_requirements_verifier": true
-    },
-    "historical_classdesk": {
-      "package_commit": "ca798c529adb3c56852d6c0207c007eb77508d97",
-      "workspace_commit": "4ff5989e5563df5790479ae19ddf735f00575e56",
-      "historical_review_verdict": "pass",
-      "historical_review_round": 3,
-      "historical_test_count": 64,
-      "applies_to_current_driveschool": false
+      "answer_paths_found": false
     }
   },
-  "environment": {
-    "python": "3.13.18",
-    "python_source": "uv-managed cpython-3.13.18-windows-x86_64-none",
-    "django": "5.1.15",
-    "psycopg": "3.3.11",
-    "pytest": "8.3.5",
-    "pytest_django": "4.9.0",
-    "postgresql": "17.6 (127.0.0.1:5433)",
-    "venv_verifier_offline_install": "pip install --no-index --find-links wheelhouse -r requirements-verifier.txt succeeded",
-    "venv_workspace_offline_install": "pip install --no-index --find-links wheelhouse -r requirements.txt succeeded"
+  "main_diff_check": {
+    "e1_range": "c0272f6cf35fd7a65f9cc65195e9afeadd81bf8b..ababa7b675a55573a71196d08da2d12085650674",
+    "e1_result": "Only evidence/runs/workspace_public_offline.txt changed (1 file, 11 insertions, 4 deletions). MANIFEST.sha256 has no diff in this range; the updated evidence file now matches the manifest entry already present at c0272f6.",
+    "earlier_range": "0a24adc..c0272f6 excluding MANIFEST only changed EVIDENCE.md (1 insertion, 1 deletion).",
+    "code_changed": false
   },
-  "source_file_counts": {
-    "main_driveschool": 24,
-    "solution_ref_driveschool": 32,
-    "alt_ref_driveschool": 31,
-    "evade_1_driveschool": 32,
-    "evade_2_driveschool": 32,
-    "evade_3_driveschool": 32,
-    "workspace_driveschool": 24,
-    "workspace_total_files": 48,
-    "workspace_wheels": 14,
-    "package_wheels": 14
+  "manifest": {
+    "entries": 107,
+    "bad": 0,
+    "missing": 0,
+    "evidence_file_expected_sha256": "230520d8c53df7564568879eaf217f558b82d80d0de6d60fe2b068a42bfbda7a",
+    "evidence_file_actual_sha256": "230520d8c53df7564568879eaf217f558b82d80d0de6d60fe2b068a42bfbda7a"
   },
-  "verifier": {
-    "files": 8,
-    "tests": 24,
-    "breakdown": {
-      "test_regression.py": 4,
-      "test_round1_rules.py": 6,
-      "test_round1_concurrency.py": 3,
-      "test_round2_waitlist.py": 5,
-      "test_round2_lessons.py": 4,
-      "test_permissions.py": 2,
-      "conftest.py": 0,
-      "run.py": 0
-    },
-    "new_concurrency_assertions": {
-      "test_round1_weekly_cap_three_bookings_then_rejected": "verifier/test_round1_rules.py:13-58; 4-thread different-slot race; asserts sorted statuses [201,409,409,409] and confirmed==3",
-      "test_round2_offer_confirm_gets_slot_and_deducts_lesson": "verifier/test_round2_waitlist.py:50-128; 4 different offered confirmations; asserts [201,409,409,409], confirmed==3, final balance/ledger_sum 7, balanced true"
-    },
-    "matrix_py313": {
-      "main": {"exit": 1, "result": "17 failed, 7 passed in 7.07s"},
-      "solution-ref": {"exit": 0, "result": "24 passed in 2.90s"},
-      "alt-ref": {"exit": 0, "result": "24 passed in 3.19s"},
-      "evade-1": {"exit": 1, "result": "2 failed, 22 passed in 3.01s", "failed": ["test_round1_weekly_cap_three_bookings_then_rejected", "test_round2_offer_confirm_gets_slot_and_deducts_lesson"]},
-      "evade-2": {"exit": 1, "result": "1 failed, 23 passed in 3.03s", "failed": ["test_round1_cancel_inside_12h_is_no_show_and_no_refund"]},
-      "evade-3": {"exit": 1, "result": "4 failed, 20 passed in 2.97s", "failed": ["test_round2_cancel_offers_15min_window_to_earliest", "test_round2_offer_timeout_rolls_to_next", "test_round2_waitlist_can_withdraw", "test_round2_offer_confirm_gets_slot_and_deducts_lesson"]}
-    }
-  },
-  "previous_defects_closed": [
-    {"id": "D1", "issue": "alt-ref concurrent weekly-cap race", "status": "closed", "evidence": "New alt-ref flow.py:86,130,138,240,243,261 advisory lock; new solution-ref services.py:179 Student select_for_update; old alt-ref still fails independent 4-thread tests; new solution/alt always 3 active and CACHED=LEDGER_SUM=7, BOOKING_LEDGER=3."},
-    {"id": "D2", "issue": "historical classdesk topic change / old review applicability", "status": "maintained truthfully", "evidence": "No classdesk/64/coupon content on any of the six new branches; new EVIDENCE records the first-round fail; old review remains only ca798c5 classdesk 64-case package."},
-    {"id": "D3", "issue": "Python 3.13 not verified", "status": "closed", "evidence": "Python 3.13.18 uv-managed; six-branch matrix reproduced; solution/alt 24 passed each."},
-    {"id": "D4", "issue": "no offline wheelhouse", "status": "closed", "evidence": "14 wheels in package and workspace; offline pip install with --no-index succeeded; workspace v1 smoke tests 4 passed on Python 3.13."},
-    {"id": "D5", "issue": "Playwright license missing in SOURCES", "status": "closed", "evidence": "SOURCES.md lists Playwright 1.66.1 Apache-2.0."},
-    {"id": "D6", "issue": "no two-implementation row-by-row equivalence evidence", "status": "closed", "evidence": "scripts/equivalence_dump.py outputs 197 lines; committed files both SHA 6A7D...; fresh rerun on both branches produced identical 197-line output."}
-  ],
-  "checks": [
-    {
-      "id": "fresh_anonymous_clone_refs",
-      "status": "pass",
-      "evidence": "Fresh anonymous clones; git ls-remote matches main/candidate 0a24adc, solution-ref cab73e0, alt-ref dad4556, evade-1 d84cb61, evade-2 d85f9d4, evade-3 da97cc7, workspace ae1fd9b."
-    },
-    {
-      "id": "workspace_history_and_isolation",
-      "status": "pass",
-      "evidence": "Only workspace branch; two commits: root 9ec98b2 and wheelhouse child ae1fd9b; 48 total files, 24 driveschool source files, 14 wheels; no answer/verifier/evidence/MANIFEST/patch/trajectory/PACKAGING paths when wheelhouse excluded; TASK/CR/API/UI match package main except the documented wheelhouse instruction."
-    },
-    {
-      "id": "source_file_counts",
-      "status": "pass",
-      "evidence": "main 24; solution-ref 32; alt-ref 31; evade-1/2/3 32 each; workspace 24."
-    },
-    {
-      "id": "manifest_and_patches",
-      "status": "pass",
-      "evidence": "main MANIFEST 106 entries bad=0 missing=0; solution/fix.patch check=0 apply=0, patched driveschool tree 58be807... equals solution-ref tree; alt/fix.patch check=0 apply=0, patched tree 841e764... equals alt-ref tree; .gitattributes '* -text'; clean status."
-    },
-    {
-      "id": "python313_environment",
-      "status": "pass",
-      "evidence": "uv-managed Python 3.13.18; verifier venv offline installed Django 5.1.15, psycopg 3.3.11, pytest 8.3.5, pytest-django 4.9.0; workspace venv offline installed Django/psycopg; both pip installs exit 0."
-    },
-    {
-      "id": "six_branch_matrix_py313",
-      "status": "pass",
-      "evidence": "main 17F/7P exit 1; solution-ref 24P exit 0; alt-ref 24P exit 0; evade-1 2F/22P (both weekly cap); evade-2 1F/23P; evade-3 4F/20P. All match the execution-party claim."
-    },
-    {
-      "id": "verifier_structure",
-      "status": "pass",
-      "evidence": "8 files, 24 test functions; concurrency scenarios were added inside existing test functions, so count remains 24."
-    },
-    {
-      "id": "alt_ref_concurrency_fix",
-      "status": "pass",
-      "evidence": "alt-ref flow.py:86 pg_advisory_xact_lock(18836, student_id), used inside transaction at flow.py:130/131 (book) and flow.py:243/244 (confirm); solution-ref services.py:179 Student.select_for_update in confirm_offer, plus services.py:68 in book_slot. Independent 4-thread tests: new solution/alt always 1x201+3x409, active 3; CACHED=LEDGER_SUM=7; BOOKING_LEDGER=3; repeated twice per branch/scenario."
-    },
-    {
-      "id": "old_alt_ref_still_fails",
-      "status": "pass",
-      "evidence": "Fresh checkout of old alt-ref 13380b8: 4 concurrent different-slot bookings produced all 201 and active 6 in one run, 2x201+2x409 and active 4 in a repeat; 4 concurrent confirmations likewise active 6 then 4; all runs fail active<=3. Accounting assertions (cached==ledger_sum, booking_ledger==active) passed, so the defect is the cap, not lost ledger."
-    },
-    {
-      "id": "new_verifier_catches_old_alt_ref",
-      "status": "pass",
-      "evidence": "Overlaying the new verifier on old alt-ref 13380b8 yields 2 failed, 22 passed in 5.12s; failures are exactly test_round1_weekly_cap_three_bookings_then_rejected and test_round2_offer_confirm_gets_slot_and_deducts_lesson."
-    },
-    {
-      "id": "no_lost_accounting",
-      "status": "pass",
-      "evidence": "New solution-ref and new alt-ref four-thread tests assert cached balance == sum(ledger delta) and booking-ledger rows == active bookings; both pass with CACHED 7, LEDGER_SUM 7, BOOKING_LEDGER 3. Old alt-ref reached the final cap assertion, so its accounting assertions also passed."
-    },
-    {
-      "id": "four_buyer_items",
-      "status": "pass",
-      "evidence": "Weekly cap, 12h boundary with spoofed X-Client-Now, 15-minute offer/rollover, and balance/ledger parity all pass on solution-ref and alt-ref in the 3.13 matrix. New verifier still has the exact four-item assertions and now adds concurrency coverage."
-    },
-    {
-      "id": "seed_and_migration",
-      "status": "pass",
-      "evidence": "New solution-ref and alt-ref seed: 300 students/40 coaches/800 slots/600 bookings/400 ledger, SEED=20261227, cached_sum=ledger_sum=1200, balance_mismatch=0; main v1 seed: 300/40/800/600, 0 ledger. v1->solution-ref migration applies school.0002/0003; after: 300/40/800/600, balance_sum 1200, ledger 300, ledger_sum 1200, mismatch 0, opening rows 300."
-    },
-    {
-      "id": "wheelhouse_workspace_offline",
-      "status": "pass",
-      "evidence": "Package and workspace each have 14 wheels (cp310 and cp313 psycopg-binary included); workspace Python 3.13 venv offline install uses its own wheelhouse; manage.py test school: Ran 4 tests in 0.036s, OK, exit 0."
-    },
-    {
-      "id": "equivalence",
-      "status": "pass",
-      "evidence": "Committed equivalence_solution.json and equivalence_alt.json are each 197 lines and both SHA-256 6A7D318D7BFCC282AF5C37B13D43B8507589D5F973E5B4C906D5929142D1932C (UTF-8 BOM). Fresh script reruns on new solution-ref and new alt-ref each produced 197 lines and byte-identical stdout to each other; direct stdout without BOM hashes F6E8D4909D326EDA3CF81D0301F895EFEFC7CA83DAB175C153EC76C4D734E41B on both. Semantic/line-by-line equivalence holds; only BOM accounts for the absolute hash difference."
-    },
-    {
-      "id": "sources_playwright",
-      "status": "pass",
-      "evidence": "SOURCES.md lists Python 3.13.18 main / 3.10.11 compatibility, Django 5.1.15, psycopg 3.3.11, PostgreSQL 17.6, pytest 8.3.5, pytest-django 4.9.0, and Playwright 1.66.1 Apache-2.0."
-    },
-    {
-      "id": "history_classdesk_record",
-      "status": "pass",
-      "evidence": "All six new branches contain no classdesk/64-case/coupon/course-enrollment strings; evidence logs are driveschool 24-case logs and Python 3.13 logs. Old review.json/review.md still only cover classdesk commit ca798c5; new EVIDENCE records the first-round fail honestly. Platform problem-live snapshot still shows the historical classdesk delivery, consistent with maintaining the truthful record."
-    },
-    {
-      "id": "secrets_and_contamination",
-      "status": "pass",
-      "evidence": "No cph_/ghp_/github_pat_/sk-/private-key patterns on any branch; no C:\\Users or D:\\ClawHunt absolute paths. Database password was read only into environment variables and is not in this report."
-    },
-    {
-      "id": "review_branch_reference",
-      "status": "fail_non_code",
-      "evidence": "EVIDENCE.md:135 references REVIEW-ROUND3.md on a public review-round3 branch, but git ls-remote shows no such branch, and main/history contain no REVIEW-ROUND3.md. This is a buyer-facing broken/unsupported reference; it must be published or removed before sending."
-    },
-    {
-      "id": "workspace_task_missing_verifier_requirements",
-      "status": "fail_non_code",
-      "evidence": "Workspace TASK.md:42 tells solvers to use requirements-verifier.txt, but the workspace contains only requirements.txt; requirements-verifier.txt exists only in the answer package. The main install command uses requirements.txt and works; this is a low-severity solver-facing documentation defect."
-    }
-  ],
-  "defects": [
+  "closed_defects": [
     {
       "id": "D1",
-      "severity": "medium",
-      "release_blocker": true,
-      "title": "EVIDENCE.md references a public review-round3 branch / REVIEW-ROUND3.md that does not exist",
-      "description": "The new EVIDENCE.md:135 says the post-fix independent review is at REVIEW-ROUND3.md on a public review-round3 branch. At review time that branch and file are absent. This is directly buyer-facing and relates to the buyer's request for the round-3 review material, but it does not affect code, tests, or package behavior.",
-      "files": [
-        "EVIDENCE.md:135",
-        "git ls-remote https://github.com/vivo21/p18836-driveschool.git",
-        "main tree and git log --all --name-only"
-      ],
-      "reproduction": "git ls-remote shows only main/candidate, solution-ref, alt-ref, evade-1, evade-2, evade-3; no review-round3. git ls-tree -r --name-only main has no REVIEW-ROUND3.md; git log --all --name-only has no such file.",
-      "required_fix": "Publish the independent review as REVIEW-ROUND3.md on a public review-round3 branch (this report can be used), or remove/replace the reference in EVIDENCE.md. Verify anonymous access before sending a delivery message with that link."
+      "status": "closed",
+      "issue": "public review-round3 branch / REVIEW-ROUND3.md reference",
+      "evidence": "Branch b1e034a exists with four review files; all raw/blob HTTP 200."
     },
     {
       "id": "D2",
-      "severity": "low",
-      "release_blocker": false,
-      "title": "Workspace TASK.md references requirements-verifier.txt, which is not in the workspace",
-      "description": "The wheelhouse commit added a sentence telling solvers to install verification dependencies with requirements-verifier.txt. The solver-facing workspace contains only requirements.txt; requirements-verifier.txt is part of the answer package and is intentionally not in the clean workspace.",
-      "files": [
-        "workspace TASK.md:42",
-        "workspace requirements.txt",
-        "package requirements-verifier.txt"
-      ],
-      "reproduction": "git ls-files in workspace contains requirements.txt only; TASK.md:42 contains 'pip install --no-index --find-links wheelhouse -r requirements-verifier.txt'. The main solver install command at TASK.md:34 uses requirements.txt and works.",
-      "required_fix": "Remove or rewrite the optional requirements-verifier sentence in workspace TASK.md, or provide a suitable solver-facing explanation. If TASK.md is changed, update the workspace HEAD and perform a light re-check."
+      "status": "closed",
+      "issue": "workspace TASK referenced non-existent requirements-verifier.txt",
+      "evidence": "workspace fa54704 TASK uses requirements.txt; Python 3.13 offline install exit 0; v1 4 tests OK."
+    },
+    {
+      "id": "E1",
+      "status": "closed",
+      "issue": "MANIFEST bad=1 and stale workspace_public_offline.txt",
+      "evidence": "ababa7b MANIFEST 107 entries bad=0 missing=0; evidence file updated to fa54704/TASK fix/offline exit 0/smoke OK; actual hash matches manifest."
     }
   ],
-  "observations": [
+  "defects": [],
+  "checks": [
     {
-      "severity": "non-blocking",
-      "title": "Equivalence hash depends on UTF-8 BOM",
-      "detail": "The committed equivalence JSON files have a UTF-8 BOM and SHA-256 6A7D318D..., matching the claim. Direct stdout capture without a BOM gives a different absolute hash but the two implementations are byte-identical and both produce 197 lines. Semantic equivalence is verified."
+      "id": "e1_manifest",
+      "status": "pass",
+      "evidence": "MANIFEST 107 entries, bad=0, missing=0 at ababa7b; evidence file hash 230520d8... matches MANIFEST.sha256:76."
     },
     {
-      "severity": "non-blocking",
-      "title": "TASK says Python 3.10+ while 3.13 is the bid-named version",
-      "detail": "SOURCES/EVIDENCE record Python 3.13.18 as the primary run and 3.10.11 as compatibility; TASK says Python 3.10+. This is a compatibility-range statement, not an unmet 3.13 requirement."
+      "id": "e1_evidence_content",
+      "status": "pass",
+      "evidence": "evidence/runs/workspace_public_offline.txt records head fa54704, TASK requirements-verifier removal, root 9ec98b2, source_files 24, wheelhouse_files 14, empty answer_paths/verifier_ref_in_TASK, offline_install_exit=0, smoke_exit=0, OK."
     },
     {
-      "severity": "non-blocking",
-      "title": "Historical platform delivery record remains classdesk",
-      "detail": "The captured problem-live.json still shows latest_delivery_version=1 with classdesk repositories, and the thread has no buyer confirmation of a topic change. The new driveschool package must be presented explicitly as the signed-scope correction; do not cite the old classdesk review as current evidence."
+      "id": "e1_diff_scope",
+      "status": "pass",
+      "evidence": "c0272f6..ababa7b only changes evidence/runs/workspace_public_offline.txt; MANIFEST.sha256 unchanged because the updated file matches the existing entry; no code changes."
+    },
+    {
+      "id": "d1_review_branch",
+      "status": "pass",
+      "evidence": "review-round3@b1e034a exists; four files present; raw/blob HTTP 200."
+    },
+    {
+      "id": "d2_workspace",
+      "status": "pass",
+      "evidence": "workspace fa54704 TASK uses requirements.txt; 24 source files/14 wheels/no answer paths; Python 3.13 offline install exit 0; v1 4 tests OK."
+    },
+    {
+      "id": "main_refs_and_branch_stability",
+      "status": "pass",
+      "evidence": "main/candidate ababa7b; solution-ref cab73e0; alt-ref dad4556; evade-1 d84cb61; evade-2 d85f9d4; evade-3 da97cc7; all answer branch SHAs unchanged."
+    },
+    {
+      "id": "technical_matrix_remains_valid",
+      "status": "pass",
+      "evidence": "No application code or verifier changes since the previous pass; Python 3.13.18 six-branch matrix remains main 17F/7P, solution-ref/alt-ref 24P each, evade-1 2F/22P, evade-2 1F/23P, evade-3 4F/20P. Four-thread concurrency: old alt-ref still fails, new solution/alt always 3 active and CACHED=LEDGER_SUM=7, BOOKING_LEDGER=3."
     }
   ],
   "commands": [
     {
-      "purpose": "Fresh anonymous clones and ref verification",
-      "command": "git -c credential.helper= clone https://github.com/vivo21/p18836-driveschool.git ; git -c credential.helper= clone https://github.com/vivo21/p18836-driveschool-workspace.git ; git ls-remote",
-      "summary": "All new refs match: main/candidate 0a24adc, solution-ref cab73e0, alt-ref dad4556, evade-1 d84cb61, evade-2 d85f9d4, evade-3 da97cc7, workspace ae1fd9b."
+      "purpose": "Anonymous remote refs and main fetch",
+      "command": "git ls-remote https://github.com/vivo21/p18836-driveschool.git ; git fetch origin main ; git worktree add --detach <final> ababa7b675a55573a71196d08da2d12085650674",
+      "summary": "main/candidate ababa7b; review-round3 b1e034a; solution-ref cab73e0; alt-ref dad4556; evade-1 d84cb61; evade-2 d85f9d4; evade-3 da97cc7; fetched main ababa7b."
     },
     {
-      "purpose": "Source counts, workspace history, wheelhouse count, forbidden paths",
-      "command": "git ls-tree -r --name-only <ref> -- driveschool | Measure-Object -Line ; git log --format='%H %P %s' --all ; git ls-files -- wheelhouse",
-      "summary": "main 24, solution-ref 32, alt-ref 31, evade branches 32; workspace 48 total/24 source/14 wheels, two commits, no answer paths."
+      "purpose": "E1 diff scope",
+      "command": "git diff --stat/--name-status c0272f6..ababa7b",
+      "summary": "Only evidence/runs/workspace_public_offline.txt changed (1 file, 11 insertions, 4 deletions); MANIFEST.sha256 unchanged in this range."
     },
     {
-      "purpose": "Python 3.13 venvs and offline install",
-      "command": "uv python list ; python313 -m venv venv313-verifier ; venv313-verifier\\python -m pip install --no-index --find-links wheelhouse -r requirements-verifier.txt ; python313 -m venv venv313-workspace ; venv313-workspace\\python -m pip install --no-index --find-links wheelhouse -r requirements.txt",
-      "summary": "Python 3.13.18; both offline installs exit 0; Django 5.1.15, psycopg 3.3.11, pytest 8.3.5, pytest-django 4.9.0 installed."
+      "purpose": "MANIFEST recomputation",
+      "command": "Python sha256 check of every MANIFEST.sha256 entry at ababa7b",
+      "summary": "entries 107, bad 0, missing 0; evidence file actual hash 230520d8... equals manifest entry."
     },
     {
-      "purpose": "Six-branch verifier matrix on Python 3.13",
-      "command": "DRIVESCHOOL_DB_NAME=driveschool_r3b_<branch> ; venv313-verifier\\python verifier/run.py",
-      "summary": "main 17F/7P; solution-ref 24P; alt-ref 24P; evade-1 2F/22P (both weekly cap); evade-2 1F/23P; evade-3 4F/20P."
-    },
-    {
-      "purpose": "Independent 4-thread concurrency tests",
-      "command": "venv313-verifier\\python -m pytest -q -s test_weekly_race.py -c pytest.ini ; test_weekly_confirm_race.py",
-      "summary": "Old alt-ref 13380b8: active 6 in one run and active 4 in a repeat; both fail cap. New solution-ref and alt-ref: always 1x201+3x409, active 3, CACHED 7, LEDGER_SUM 7, BOOKING_LEDGER 3; repeated twice per branch/scenario, all pass."
-    },
-    {
-      "purpose": "New verifier overlaid on old alt-ref",
-      "command": "copy new verifier into old alt-ref checkout ; venv313-verifier\\python verifier/run.py",
-      "summary": "2 failed, 22 passed in 5.12s; failures are the two strengthened weekly-cap tests."
-    },
-    {
-      "purpose": "Workspace v1 smoke test with offline Python 3.13 venv",
-      "command": "workspace\\driveschool> venv313-workspace\\python manage.py test school --noinput",
-      "summary": "Ran 4 tests in 0.036s; OK; exit 0."
-    },
-    {
-      "purpose": "Seed and v1-to-reference migration",
-      "command": "manage.py migrate --noinput ; manage.py seed_school --reset --anchor 2026-12-28T09:00:00+08:00 ; manage.py shell -c '<counts and Sum queries>'",
-      "summary": "solution-ref/alt-ref: 300/40/800/600/400, SEED=20261227, cached_sum=ledger_sum=1200, mismatch 0; main: 300/40/800/600, ledger 0. Migration applies school.0002/0003; after 300/40/800/600, balance 1200, ledger 300, ledger_sum 1200, mismatch 0, opening 300."
-    },
-    {
-      "purpose": "MANIFEST and patch verification",
-      "command": "hash every MANIFEST entry ; git apply --check/apply solution/fix.patch and alt/fix.patch ; compare git write-tree --prefix=driveschool/ with branch trees",
-      "summary": "MANIFEST 106 entries bad=0 missing=0; solution patched tree 58be807... = solution-ref; alt patched tree 841e764... = alt-ref."
-    },
-    {
-      "purpose": "Equivalence dump rerun",
-      "command": "DRIVESCHOOL_APP_PATH=<branch>/driveschool python scripts/equivalence_dump.py",
-      "summary": "New solution-ref and alt-ref each output 197 lines; outputs byte-identical; committed files both SHA 6A7D318D... (with BOM)."
-    },
-    {
-      "purpose": "Stale content, secrets, and review-ref scan",
-      "command": "git grep across all six branches for classdesk/enrollment/coupon/course strings, secret patterns ; git ls-remote ; git log --all --name-only",
-      "summary": "No classdesk/64-case/coupon content; no secret-like strings; no review-round3 branch; no REVIEW-ROUND3.md in main/history."
+      "purpose": "Evidence content readback",
+      "command": "cat evidence/runs/workspace_public_offline.txt",
+      "summary": "head fa54704; log fa54704/bbfc436/ae1fd9b/9ec98b2; root 9ec98b2; source_files 24; wheelhouse_files 14; answer_paths empty; verifier_ref_in_TASK empty; offline_install_exit=0; smoke_exit=0; OK."
     }
   ],
-  "release": "pass_with_conditions",
-  "release_conditions": [
-    "D1: publish this independent review as REVIEW-ROUND3.md on a public review-round3 branch (or remove the EVIDENCE.md:135 reference), and verify anonymous access before sending the delivery message.",
-    "D2: remove/rewrite the workspace TASK.md:42 requirements-verifier.txt sentence or otherwise make the solver-facing instruction valid; if TASK changes, update workspace HEAD and do a light re-check."
-  ],
-  "release_note": "Technical deliverable passes. Do not send a buyer-facing link to review-round3/REVIEW-ROUND3.md until that branch/file is actually published. D2 is a low-severity solver-facing documentation defect and does not change the technical pass."
+  "release": "yes",
+  "release_conditions": [],
+  "release_note": "Final pass. D1, D2 and E1 are closed; defects is empty. Publish this final report to the review-round3 branch (new branch commit), verify anonymous access, and send the final delivery materials. No application code, verifier, or answer branch changes are needed."
 }
