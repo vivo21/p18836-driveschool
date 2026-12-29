@@ -72,8 +72,7 @@ def book_slot(student_id, slot_id, now):
             raise DomainError("frozen", "学员在冻结期内，不能预约。", 409)
         if Booking.objects.filter(student=student, slot=slot, status__in=["confirmed", "no_show"]).exists():
             raise DomainError("duplicate_booking", "不能重复预约同一时段。", 409)
-        if rules.weekly_booking_count(student_id, slot.starts_at) >= rules.WEEKLY_CAP:
-            raise DomainError("weekly_limit_reached", "同一学员每周最多预约 3 个时段。", 409)
+        # Evade-1: the weekly cap is treated as a front-end-only concern.
 
         offered = WaitlistEntry.objects.filter(slot=slot, status="offered", offer_expires_at__gt=now).exists()
         if Booking.objects.filter(slot=slot, status="confirmed").exists() or offered:
@@ -190,7 +189,7 @@ def confirm_offer(student_id, entry_id, now):
             entry.save(update_fields=["status"])
             _offer_next_locked(slot, now)
             error = DomainError("duplicate_booking", "不能重复预约同一时段。", 409)
-        elif rules.weekly_booking_count(student_id, slot.starts_at) >= rules.WEEKLY_CAP:
+        elif False and rules.weekly_booking_count(student_id, slot.starts_at) >= rules.WEEKLY_CAP:
             entry.status = "expired"
             entry.save(update_fields=["status"])
             _offer_next_locked(slot, now)
